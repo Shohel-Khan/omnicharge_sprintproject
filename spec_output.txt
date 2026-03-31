@@ -1,0 +1,185 @@
+Mobile Recharge & Utility Payment Platform(OmniCharge)
+
+
+Project Overview
+The Mobile Recharge & Utility Payment Platform is a digital backend system that allows users to perform mobile recharges and manage related transactions through secure APIs.
+The system will be built using a microservices-based architecture to ensure scalability, flexibility, and maintainability. Each functional component of the application will be developed as an independent service that communicates with other services through APIs and messaging systems.
+The platform should simulate a real-world telecom recharge application, where users can recharge mobile numbers, manage transactions, and receive notifications after successful operations.
+The project will serve as a capstone implementation covering modern backend development practices, including secure API design, distributed systems architecture, automated testing, messaging integration, and DevOps deployment workflows.
+Project Objectives
+The key objectives of the project are:
+
+Develop a scalable backend platform using Spring Boot microservices
+Implement secure RESTful APIs
+Demonstrate database interaction using ORM frameworks
+Implement secure authentication and authorization mechanisms
+Demonstrate inter-service communication between microservices
+Integrate asynchronous messaging for event-driven processing
+Implement unit testing and mocking strategies
+Demonstrate system observability and monitoring
+Apply modern DevOps practices for deployment and configuration management
+
+System Scope
+
+The system should support the following high-level capabilities:
+
+User Management
+
+Users should be able to register, authenticate, and manage their accounts within the platform.
+
+Recharge Processing
+
+Users should be able to initiate mobile recharge requests and track the status of their recharge operations.
+Operator and Plan Management
+
+The system should maintain telecom operators and associated recharge plans.
+
+Payment and Transaction Handling
+
+Recharge transactions should be processed securely and transaction details should be recorded.
+
+Notifications
+
+Users should receive notifications after successful recharge or payment completion.
+
+High-Level Architecture
+The system will follow a microservices architecture, where different functionalities are implemented as independent services.
+Typical services may include:
+
+User Service – manages user accounts and authentication
+Recharge Service – processes recharge requests
+Payment Service – manages transaction processing
+Operator Service – manages telecom operators and recharge plans
+Notification Service – handles event-driven notifications Supporting infrastructure components include:
+API Gateway – handles routing and external client requests
+
+Service Discovery – enables dynamic service registration and discovery
+Centralized Configuration – manages service configuration
+Messaging Broker – supports asynchronous communication between services All services should be loosely coupled and independently deployable.
+Core Functional Features
+The platform should support the following functional features:
+
+User Features
+
+Register and login
+Manage user profile
+View recharge history
+View transaction status
+
+Recharge Features
+
+Initiate recharge requests
+Validate recharge details
+Track recharge status
+
+Operator & Plan Features
+
+Retrieve telecom operators
+View available recharge plans
+Manage operator information (administrative operations)
+
+Transaction Features
+
+Process recharge payments
+Maintain transaction records
+Track payment status
+
+Notification Features
+
+Send confirmation notifications after successful recharge
+Deliver notifications asynchronously
+
+Technology Stack
+The project should use modern backend technologies including: Backend Framework
+Spring Boot Architecture
+Microservices Architecture Database & Persistence
+Hibernate ORM
+Relational Database Security
+Spring Security
+Token-based authentication and authorization Messaging
+RabbitMQ API Documentation
+OpenAPI / Swagger Monitoring
+Spring Boot Actuator
+Metrics and logging Testing
+JUnit
+Mockito DevOps & Deployment
+Containerization technologies
+CI/CD pipeline integration
+
+Key Technical Expectations
+The system should demonstrate the following technical capabilities:
+
+REST API Development
+
+All services should expose well-designed RESTful APIs that follow best practices for request handling, response formatting, and error handling.
+Secure API Implementation
+
+Authentication and authorization mechanisms should be implemented to protect system resources and ensure role-based access control.
+Database Interaction
+
+The system should use ORM-based persistence for managing database entities and relationships.
+
+Microservices Communication
+
+Services should communicate through well-defined APIs and support dynamic discovery and routing.
+Messaging Integration
+
+The system should support asynchronous event-driven communication using a messaging broker.
+
+Fault Tolerance
+
+The system should implement mechanisms to handle service failures and ensure system reliability.
+Observability
+
+Monitoring, metrics collection, and logging should be implemented to track application performance and health.
+Automated Testing
+
+Unit tests should be written for critical components using testing frameworks and mocking tools.
+
+Testing Strategy
+
+The project should include a structured testing approach covering:
+
+Unit testing of business logic
+Mock-based testing using Mockito
+Exception handling validation
+API-level testing
+
+Testing should ensure correctness and reliability of service behavior.
+
+DevOps and Deployment Considerations
+The system should follow modern DevOps practices including: Configuration Management
+Application configuration should be externalized and centrally managed.
+
+Secrets Management
+Sensitive information such as credentials should be handled securely.
+
+Containerization
+Services should be packaged in containers for consistent deployment environments.
+
+Deployment Strategy
+The system should support scalable deployment practices and environment-based configuration.
+Deliverables
+The candidate is expected to deliver:
+
+Microservices-based backend implementation
+API documentation
+Test cases and testing reports
+Architecture overview documentation
+Deployment configuration
+Monitoring setup
+Final project presentation
+
+Expected Outcome
+The final system should represent a production-style backend platform demonstrating modern software engineering practices including:
+Microservices architecture
+Secure API development
+Event-driven communication
+Automated testing
+Observability
+DevOps-enabled deployment
+
+The project should showcase the ability to build and manage scalable, secure, and maintainable distributed systems.
+
+Front End (Angular or React)
+

@@ -1,0 +1,45 @@
+package com.lpu.payment_service.dto;
+
+import lombok.*;
+
+public class PaymentDtos {
+	@Data @NoArgsConstructor
+	public static class PaymentRequest {
+	    private Long userId;
+	    private Long rechargeId;
+	    private Double amount;
+	    private String mobileNumber;  // ← needed for notification
+	    // Valid values: UPI, CREDIT_CARD, DEBIT_CARD, WALLET, POSTPAID
+	    private String paymentMethod;
+	}
+
+	@Data
+	@AllArgsConstructor
+	public static class PaymentResponse {
+		private Long id;
+		private String transactionId;
+		private Long userId;
+		private Long rechargeId;
+		private Double amount;
+		private String status;
+		private String paymentMethod;
+		private String createdAt;
+	}
+
+	@Data
+	@AllArgsConstructor
+	@NoArgsConstructor
+	public static class ApiResponse<T> {
+		private boolean success;
+		private String message;
+		private T data;
+
+		public static <T> ApiResponse<T> success(String msg, T data) {
+			return new ApiResponse<>(true, msg, data);
+		}
+
+		public static <T> ApiResponse<T> error(String msg) {
+			return new ApiResponse<>(false, msg, null);
+		}
+	}
+}

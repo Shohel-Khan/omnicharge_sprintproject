@@ -1,0 +1,666 @@
+﻿mvn : WARNING: A restricted method in 
+java.lang.System has been called
+At line:1 char:1
++ mvn clean compile 2>&1 | Out-File -FilePath 
+user_build.txt -Encoding  ...
++ ~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: ( 
+   WARNING: A rest...has been called:String)  
+   [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandEr 
+   ror
+ 
+WARNING: java.lang.System::load has been 
+called by 
+org.fusesource.jansi.internal.JansiLoader in 
+an unnamed module 
+(file:/C:/apache-maven/lib/jansi-2.4.1.jar)
+WARNING: Use 
+--enable-native-access=ALL-UNNAMED to avoid a 
+warning for callers in this module
+WARNING: Restricted methods will be blocked 
+in a future release unless native access is 
+enabled
+
+WARNING: A terminally deprecated method in 
+sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset 
+has been called by com.google.common.util.conc
+urrent.AbstractFuture$UnsafeAtomicHelper (file
+:/C:/apache-maven/lib/guava-33.2.1-jre.jar)
+WARNING: Please consider reporting this to 
+the maintainers of class com.google.common.uti
+l.concurrent.AbstractFuture$UnsafeAtomicHelper
+WARNING: sun.misc.Unsafe::objectFieldOffset 
+will be removed in a future release
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] ------------------------< com.lpu:user-service >------------------------
+[INFO] Building user-service 0.0.1-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- clean:3.3.2:clean (default-clean) @ user-service ---
+[INFO] Deleting C:\Users\eswar\Documents\omnicharge\user-service\target
+[INFO] 
+[INFO] --- jacoco:0.8.11:prepare-agent (prepare-agent) @ user-service ---
+[INFO] argLine set to -javaagent:C:\\Users\\eswar\\.m2\\repository\\org\\jacoco\\org.jacoco.agent\\0.8.11\\org.jacoco.agent-0.8.11-runtime.jar=destfile=C:\\Users\\eswar\\Documents\\omnicharge\\user-service\\target\\jacoco.exec
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ user-service ---
+[INFO] Copying 1 resource from src\main\resources to target\classes
+[INFO] Copying 0 resource from src\main\resources to target\classes
+[INFO] 
+[INFO] --- compiler:3.13.0:compile (default-compile) @ user-service ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 15 source files with javac [debug parameters release 21] to target\classes
+[INFO] -------------------------------------------------------------
+[ERROR] COMPILATION ERROR : 
+[INFO] -------------------------------------------------------------
+[ERROR] /C:/Users/eswar/Documents/omnicharge/user-service/src/main/java/com/lpu/user_service/controller/AuthController.java:[22,31] variable userService not initialized in the default constructor
+[ERROR] /C:/Users/eswar/Documents/omnicharge/user-service/src/main/java/com/lpu/user_service/controller/AuthController.java:[23,27] variable jwtUtil not initialized in the default constructor
+[ERROR] /C:/Users/eswar/Documents/omnicharge/user-service/src/main/java/com/lpu/user_service/service/UserService.java:[29,45] cannot find symbol
+  symbol:   method getEmail()
+  location: variable req of type com.lpu.user_service.dto.AuthDtos.RegisterRequest
+[ERROR] /C:/Users/eswar/Documents/omnicharge/user-service/src/main/java/com/lpu/user_service/service/UserService.java:[31,52] cannot find symbol
+  symbol:   method getMobileNumber()
+  location: variable req of type com.lpu.user_service.dto.AuthDtos.RegisterRequest
+[ERROR] /C:/Users/eswar/Documents/omnicharge/user-service/src/main/java/com/lpu/user_service/service/UserService.java:[35,26] cannot find symbol
+  symbol:   method getFullName()
+  location: variable req of type com.lpu.user_service.dto.AuthDtos.RegisterRequest
+[ERROR] /C:/Users/eswar/Documents/omnicharge/user-service/src/main/java/com/lpu/user_service/service/UserService.java:[36,23] cannot find symbol
+  symbol:   method getEmail()
+  location: variable req of type com.lpu.user_service.dto.AuthDtos.RegisterRequest
+[ERROR] /C:/Users/eswar/Documents/omnicharge/user-service/src/main/java/com/lpu/user_service/service/UserService.java:[37,49] cannot find symbol
+  symbol:   method getPassword()
+  location: variable req of type com.lpu.user_service.dto.AuthDtos.RegisterRequest
+[ERROR] /C:/Users/eswar/Documents/omnicharge/user-service/src/main/java/com/lpu/user_service/service/UserService.java:[38,30] cannot find symbol
+  symbol:   method getMobileNumber()
+  location: variable req of type com.lpu.user_service.dto.AuthDtos.RegisterRequest
+[ERROR] /C:/Users/eswar/Documents/omnicharge/user-service/src/main/java/com/lpu/user_service/service/UserService.java:[39,10] cannot find symbol
+  symbol:   method setRole(com.lpu.user_service.entity.User.Role)
+  location: variable u of type com.lpu.user_service.entity.User
+[ERROR] /C:/Users/eswar/Documents/omnicharge/user-service/src/main/java/com/lpu/user_service/service/UserService.java:[40,10] cannot find symbol
+  symbol:   method setEnabled(boolean)
+  location: variable u of type com.lpu.user_service.entity.User
+[ERROR] /C:/Users/eswar/Documents/omnicharge/user-service/src/main/java/com/lpu/user_service/service/UserService.java:[42,89] cannot find symbol
+  symbol:   method getEmail()
+  location: variable saved of type com.lpu.user_service.entity.User
+[ERROR] /C:/Users/eswar/Documents/omnicharge/user-service/src/main/java/com/lpu/user_service/service/UserService.java:[43,9] cannot find symbol
+  symbol:   variable log
+  location: class com.lpu.user_service.service.UserService
+[ERROR] /C:/Users/eswar/Documents/omnicharge/user-service/src/main/java/com/lpu/user_service/service/UserService.java:[43,46] cannot find symbol
+  symbol:   method getEmail()
+  location: variable saved of type com.lpu.user_service.entity.User
+[ERROR] /C:/Users/eswar/Documents/omnicharge/user-service/src/main/java/com/lpu/user_service/service/UserService.java:[44,54] cannot find symbol
+  symbol:   method getId()
+  location: variable saved of type com.lpu.user_service.entity.User
+[ERROR] /C:/Users/eswar/Documents/omnicharge/user-service/src/main/java/com/lpu/user_service/service/UserService.java:[44,69] cannot find symbol
+  symbol:   method getEmail()
+  location: variable saved of type com.lpu.user_service.entity.User
+[ERROR] /C:/Users/eswar/Documents/omnicharge/user-service/src/main/java/com/lpu/user_service/service/UserService.java:[45,22] cannot find symbol
+  symbol:   method getFullName()
+  location: variable saved of type com.lpu.user_service.entity.User
+[ERROR] /C:/Users/eswar/Documents/omnicharge/user-service/src/main/java/com/lpu/user_service/service/UserService.java:[45,43] cannot find symbol
+  symbol:   method getRole()
+  location: variable saved of type com.lpu.user_service.entity.User
+[ERROR] /C:/Users/eswar/Documents/omnicharge/user-service/src/main/java/com/lpu/user_service/service/UserService.java:[49,45] cannot find symbol
+  symbol:   method getEmail()
+  location: variable req of type com.lpu.user_service.dto.AuthDtos.RegisterRequest
+[ERROR] /C:/Users/eswar/Documents/omnicharge/user-service/src/main/java/com/lpu/user_service/service/UserService.java:[51,52] cannot find symbol
+  symbol:   method getMobileNumber()
+  location: variable req of type com.lpu.user_service.dto.AuthDtos.RegisterRequest
+[ERROR] /C:/Users/eswar/Documents/omnicharge/user-service/src/main/java/com/lpu/user_service/service/UserService.java:[55,26] cannot find symbol
+  symbol:   method getFullName()
+  location: variable req of type com.lpu.user_service.dto.AuthDtos.RegisterRequest
+[ERROR] /C:/Users/eswar/Documents/omnicharge/user-service/src/main/java/com/lpu/user_service/service/UserService.java:[56,23] cannot find symbol
+  symbol:   method getEmail()
+  location: variable req of type com.lpu.user_service.dto.AuthDtos.RegisterRequest
+[ERROR] /C:/Users/eswar/Documents/omnicharge/user-service/src/main/java/com/lpu/user_service/service/UserService.java:[57,49] cannot find symbol
+  symbol:   method getPassword()
+  location: variable req of type com.lpu.user_service.dto.AuthDtos.RegisterRequest
+[ERROR] /C:/Users/eswar/Documents/omnicharge/user-service/src/main/java/com/lpu/user_service/service/UserService.java:[58,30] cannot find symbol
+  symbol:   method getMobileNumber()
+  location: variable req of type com.lpu.user_service.dto.AuthDtos.RegisterRequest
+[ERROR] /C:/Users/eswar/Documents/omnicharge/user-service/src/main/java/com/lpu/user_service/service/UserService.java:[59,10] cannot find symbol
+  symbol:   method setRole(com.lpu.user_service.entity.User.Role)
+  location: variable u of type com.lpu.user_service.entity.User
+[ERROR] /C:/Users/eswar/Documents/omnicharge/user-service/src/main/java/com/lpu/user_service/service/UserService.java:[60,10] cannot find symbol
+  symbol:   method setEnabled(boolean)
+  location: variable u of type com.lpu.user_service.entity.User
+[ERROR] /C:/Users/eswar/Documents/omnicharge/user-service/src/main/java/com/lpu/user_service/service/UserService.java:[62,89] cannot find symbol
+  symbol:   method getEmail()
+  location: variable saved of type com.lpu.user_service.entity.User
+[ERROR] /C:/Users/eswar/Documents/omnicharge/user-service/src/main/java/com/lpu/user_service/service/UserService.java:[63,9] cannot find symbol
+  symbol:   variable log
+  location: class com.lpu.user_service.service.UserService
+[ERROR] /C:/Users/eswar/Documents/omnicharge/user-service/src/main/java/com/lpu/user_service/service/UserService.java:[63,47] cannot find symbol
+  symbol:   method getEmail()
+  location: variable saved of type com.lpu.user_service.entity.User
+[ERROR] /C:/Users/eswar/Documents/omnicharge/user-service/src/main/java/com/lpu/user_service/service/UserService.java:[64,54] cannot find symbol
+  symbol:   method getId()
+  location: variable saved of type com.lpu.user_service.entity.User
+[ERROR] /C:/Users/eswar/Documents/omnicharge/user-service/src/main/java/com/lpu/user_service/service/UserService.java:[64,69] cannot find symbol
+  symbol:   method getEmail()
+  location: variable saved of type com.lpu.user_service.entity.User
+[ERROR] /C:/Users/eswar/Documents/omnicharge/user-service/src/main/java/com/lpu/user_service/service/UserService.java:[65,22] cannot find symbol
+  symbol:   method getFullName()
+  location: variable saved of type com.lpu.user_service.entity.User
+[ERROR] /C:/Users/eswar/Documents/omnicharge/user-service/src/main/java/com/lpu/user_service/service/UserService.java:[65,43] cannot find symbol
+  symbol:   method getRole()
+  location: variable saved of type com.lpu.user_service.entity.User
+[ERROR] /C:/Users/eswar/Documents/omnicharge/user-service/src/main/java/com/lpu/user_service/service/UserService.java:[72,45] cannot find symbol
+  symbol:   method getEmail()
+  location: variable req of type com.lpu.user_service.dto.AuthDtos.RegisterRequest
+[ERROR] /C:/Users/eswar/Documents/omnicharge/user-service/src/main/java/com/lpu/user_service/service/UserService.java:[74,52] cannot find symbol
+  symbol:   method getMobileNumber()
+  location: variable req of type com.lpu.user_service.dto.AuthDtos.RegisterRequest
+[ERROR] /C:/Users/eswar/Documents/omnicharge/user-service/src/main/java/com/lpu/user_service/service/UserService.java:[78,26] cannot find symbol
+  symbol:   method getFullName()
+  location: variable req of type com.lpu.user_service.dto.AuthDtos.RegisterRequest
+[ERROR] /C:/Users/eswar/Documents/omnicharge/user-service/src/main/java/com/lpu/user_service/service/UserService.java:[79,23] cannot find symbol
+  symbol:   method getEmail()
+  location: variable req of type com.lpu.user_service.dto.AuthDtos.RegisterRequest
+[ERROR] /C:/Users/eswar/Documents/omnicharge/user-service/src/main/java/com/lpu/user_service/service/UserService.java:[80,49] cannot find symbol
+  symbol:   method getPassword()
+  location: variable req of type com.lpu.user_service.dto.AuthDtos.RegisterRequest
+[ERROR] /C:/Users/eswar/Documents/omnicharge/user-service/src/main/java/com/lpu/user_service/service/UserService.java:[81,30] cannot find symbol
+  symbol:   method getMobileNumber()
+  location: variable req of type com.lpu.user_service.dto.AuthDtos.RegisterRequest
+[ERROR] /C:/Users/eswar/Documents/omnicharge/user-service/src/main/java/com/lpu/user_service/service/UserService.java:[82,10] cannot find symbol
+  symbol:   method setRole(com.lpu.user_service.entity.User.Role)
+  location: variable u of type com.lpu.user_service.entity.User
+[ERROR] /C:/Users/eswar/Documents/omnicharge/user-service/src/main/java/com/lpu/user_service/service/UserService.java:[83,10] cannot find symbol
+  symbol:   method setEnabled(boolean)
+  location: variable u of type com.lpu.user_service.entity.User
+[ERROR] /C:/Users/eswar/Documents/omnicharge/user-service/src/main/java/com/lpu/user_service/service/UserService.java:[85,89] cannot find symbol
+  symbol:   method getEmail()
+  location: variable saved of type com.lpu.user_service.entity.User
+[ERROR] /C:/Users/eswar/Documents/omnicharge/user-service/src/main/java/com/lpu/user_service/service/UserService.java:[86,9] cannot find symbol
+  symbol:   variable log
+  location: class com.lpu.user_service.service.UserService
+[ERROR] /C:/Users/eswar/Documents/omnicharge/user-service/src/main/java/com/lpu/user_service/service/UserService.java:[86,50] cannot find symbol
+  symbol:   method getEmail()
+  location: variable saved of type com.lpu.user_service.entity.User
+[ERROR] /C:/Users/eswar/Documents/omnicharge/user-service/src/main/java/com/lpu/user_service/service/UserService.java:[87,54] cannot find symbol
+  symbol:   method getId()
+  location: variable saved of type com.lpu.user_service.entity.User
+[ERROR] /C:/Users/eswar/Documents/omnicharge/user-service/src/main/java/com/lpu/user_service/service/UserService.java:[87,69] cannot find symbol
+  symbol:   method getEmail()
+  location: variable saved of type com.lpu.user_service.entity.User
+[ERROR] /C:/Users/eswar/Documents/omnicharge/user-service/src/main/java/com/lpu/user_service/service/UserService.java:[88,22] cannot find symbol
+  symbol:   method getFullName()
+  location: variable saved of type com.lpu.user_service.entity.User
+[ERROR] /C:/Users/eswar/Documents/omnicharge/user-service/src/main/java/com/lpu/user_service/service/UserService.java:[88,43] cannot find symbol
+  symbol:   method getRole()
+  location: variable saved of type com.lpu.user_service.entity.User
+[ERROR] /C:/Users/eswar/Documents/omnicharge/user-service/src/main/java/com/lpu/user_service/service/UserService.java:[93,60] cannot find symbol
+  symbol:   method getEmail()
+  location: variable req of type com.lpu.user_service.dto.AuthDtos.LoginRequest
+[ERROR] /C:/Users/eswar/Documents/omnicharge/user-service/src/main/java/com/lpu/user_service/service/UserService.java:[93,76] cannot find symbol
+  symbol:   method getPassword()
+  location: variable req of type com.lpu.user_service.dto.AuthDtos.LoginRequest
+[ERROR] /C:/Users/eswar/Documents/omnicharge/user-service/src/main/java/com/lpu/user_service/service/UserService.java:[94,48] cannot find symbol
+  symbol:   method getEmail()
+  location: variable req of type com.lpu.user_service.dto.AuthDtos.LoginRequest
+[ERROR] /C:/Users/eswar/Documents/omnicharge/user-service/src/main/java/com/lpu/user_service/service/UserService.java:[96,15] cannot find symbol
+  symbol:   method isEnabled()
+  location: variable u of type com.lpu.user_service.entity.User
+[ERROR] /C:/Users/eswar/Documents/omnicharge/user-service/src/main/java/com/lpu/user_service/service/UserService.java:[98,85] cannot find symbol
+  symbol:   method getEmail()
+  location: variable u of type com.lpu.user_service.entity.User
+[ERROR] /C:/Users/eswar/Documents/omnicharge/user-service/src/main/java/com/lpu/user_service/service/UserService.java:[99,9] cannot find symbol
+  symbol:   variable log
+  location: class com.lpu.user_service.service.UserService
+[ERROR] /C:/Users/eswar/Documents/omnicharge/user-service/src/main/java/com/lpu/user_service/service/UserService.java:[99,32] cannot find symbol
+  symbol:   method getEmail()
+  location: variable u of type com.lpu.user_service.entity.User
+[ERROR] /C:/Users/eswar/Documents/omnicharge/user-service/src/main/java/com/lpu/user_service/service/UserService.java:[100,50] cannot find symbol
+  symbol:   method getId()
+  location: variable u of type com.lpu.user_service.entity.User
+[ERROR] /C:/Users/eswar/Documents/omnicharge/user-service/src/main/java/com/lpu/user_service/service/UserService.java:[100,61] cannot find symbol
+  symbol:   method getEmail()
+  location: variable u of type com.lpu.user_service.entity.User
+[ERROR] /C:/Users/eswar/Documents/omnicharge/user-service/src/main/java/com/lpu/user_service/service/UserService.java:[101,18] cannot find symbol
+  symbol:   method getFullName()
+  location: variable u of type com.lpu.user_service.entity.User
+[ERROR] /C:/Users/eswar/Documents/omnicharge/user-service/src/main/java/com/lpu/user_service/service/UserService.java:[101,35] cannot find symbol
+  symbol:   method getRole()
+  location: variable u of type com.lpu.user_service.entity.User
+[ERROR] /C:/Users/eswar/Documents/omnicharge/user-service/src/main/java/com/lpu/user_service/service/UserService.java:[114,18] cannot find symbol
+  symbol:   method getCreatedAt()
+  location: variable u of type com.lpu.user_service.entity.User
+[ERROR] /C:/Users/eswar/Documents/omnicharge/user-service/src/main/java/com/lpu/user_service/service/UserService.java:[114,45] cannot find symbol
+  symbol:   method getCreatedAt()
+  location: variable u of type com.lpu.user_service.entity.User
+[ERROR] /C:/Users/eswar/Documents/omnicharge/user-service/src/main/java/com/lpu/user_service/service/UserService.java:[113,59] cannot find symbol
+  symbol:   method isEnabled()
+  location: variable u of type com.lpu.user_service.entity.User
+[ERROR] /C:/Users/eswar/Documents/omnicharge/user-service/src/main/java/com/lpu/user_service/service/UserService.java:[113,39] cannot find symbol
+  symbol:   method getRole()
+  location: variable u of type com.lpu.user_service.entity.User
+[ERROR] /C:/Users/eswar/Documents/omnicharge/user-service/src/main/java/com/lpu/user_service/service/UserService.java:[113,18] cannot find symbol
+  symbol:   method getMobileNumber()
+  location: variable u of type com.lpu.user_service.entity.User
+[ERROR] /C:/Users/eswar/Documents/omnicharge/user-service/src/main/java/com/lpu/user_service/service/UserService.java:[112,78] cannot find symbol
+  symbol:   method getEmail()
+  location: variable u of type com.lpu.user_service.entity.User
+[ERROR] /C:/Users/eswar/Documents/omnicharge/user-service/src/main/java/com/lpu/user_service/service/UserService.java:[112,61] cannot find symbol
+  symbol:   method getFullName()
+  location: variable u of type com.lpu.user_service.entity.User
+[ERROR] /C:/Users/eswar/Documents/omnicharge/user-service/src/main/java/com/lpu/user_service/service/UserService.java:[112,50] cannot find symbol
+  symbol:   method getId()
+  location: variable u of type com.lpu.user_service.entity.User
+[ERROR] /C:/Users/eswar/Documents/omnicharge/user-service/src/main/java/com/lpu/user_service/service/UserService.java:[120,16] cannot find symbol
+  symbol:   method getFullName()
+  location: variable req of type com.lpu.user_service.dto.AuthDtos.UpdateProfileRequest
+[ERROR] /C:/Users/eswar/Documents/omnicharge/user-service/src/main/java/com/lpu/user_service/service/UserService.java:[120,46] cannot find symbol
+  symbol:   method getFullName()
+  location: variable req of type com.lpu.user_service.dto.AuthDtos.UpdateProfileRequest
+[ERROR] /C:/Users/eswar/Documents/omnicharge/user-service/src/main/java/com/lpu/user_service/service/UserService.java:[121,30] cannot find symbol
+  symbol:   method getFullName()
+  location: variable req of type com.lpu.user_service.dto.AuthDtos.UpdateProfileRequest
+[ERROR] /C:/Users/eswar/Documents/omnicharge/user-service/src/main/java/com/lpu/user_service/service/UserService.java:[122,16] cannot find symbol
+  symbol:   method getMobileNumber()
+  location: variable req of type com.lpu.user_service.dto.AuthDtos.UpdateProfileRequest
+[ERROR] /C:/Users/eswar/Documents/omnicharge/user-service/src/main/java/com/lpu/user_service/service/UserService.java:[122,50] cannot find symbol
+  symbol:   method getMobileNumber()
+  location: variable req of type com.lpu.user_service.dto.AuthDtos.UpdateProfileRequest
+[ERROR] /C:/Users/eswar/Documents/omnicharge/user-service/src/main/java/com/lpu/user_service/service/UserService.java:[123,56] cannot find symbol
+  symbol:   method getMobileNumber()
+  location: variable req of type com.lpu.user_service.dto.AuthDtos.UpdateProfileRequest
+[ERROR] /C:/Users/eswar/Documents/omnicharge/user-service/src/main/java/com/lpu/user_service/service/UserService.java:[124,23] cannot find symbol
+  symbol:   method getMobileNumber()
+  location: variable u of type com.lpu.user_service.entity.User
+[ERROR] /C:/Users/eswar/Documents/omnicharge/user-service/src/main/java/com/lpu/user_service/service/UserService.java:[124,52] cannot find symbol
+  symbol:   method getMobileNumber()
+  location: variable req of type com.lpu.user_service.dto.AuthDtos.UpdateProfileRequest
+[ERROR] /C:/Users/eswar/Documents/omnicharge/user-service/src/main/java/com/lpu/user_service/service/UserService.java:[126,34] cannot find symbol
+  symbol:   method getMobileNumber()
+  location: variable req of type com.lpu.user_service.dto.AuthDtos.UpdateProfileRequest
+[ERROR] /C:/Users/eswar/Documents/omnicharge/user-service/src/main/java/com/lpu/user_service/service/UserService.java:[129,9] cannot find symbol
+  symbol:   variable log
+  location: class com.lpu.user_service.service.UserService
+[ERROR] /C:/Users/eswar/Documents/omnicharge/user-service/src/main/java/com/lpu/user_service/service/UserService.java:[132,22] cannot find symbol
+  symbol:   method getCreatedAt()
+  location: variable saved of type com.lpu.user_service.entity.User
+[ERROR] /C:/Users/eswar/Documents/omnicharge/user-service/src/main/java/com/lpu/user_service/service/UserService.java:[132,53] cannot find symbol
+  symbol:   method getCreatedAt()
+  location: variable saved of type com.lpu.user_service.entity.User
+[ERROR] /C:/Users/eswar/Documents/omnicharge/user-service/src/main/java/com/lpu/user_service/service/UserService.java:[131,71] cannot find symbol
+  symbol:   method isEnabled()
+  location: variable saved of type com.lpu.user_service.entity.User
+[ERROR] /C:/Users/eswar/Documents/omnicharge/user-service/src/main/java/com/lpu/user_service/service/UserService.java:[131,47] cannot find symbol
+  symbol:   method getRole()
+  location: variable saved of type com.lpu.user_service.entity.User
+[ERROR] /C:/Users/eswar/Documents/omnicharge/user-service/src/main/java/com/lpu/user_service/service/UserService.java:[131,22] cannot find symbol
+  symbol:   method getMobileNumber()
+  location: variable saved of type com.lpu.user_service.entity.User
+[ERROR] /C:/Users/eswar/Documents/omnicharge/user-service/src/main/java/com/lpu/user_service/service/UserService.java:[130,90] cannot find symbol
+  symbol:   method getEmail()
+  location: variable saved of type com.lpu.user_service.entity.User
+[ERROR] /C:/Users/eswar/Documents/omnicharge/user-service/src/main/java/com/lpu/user_service/service/UserService.java:[130,69] cannot find symbol
+  symbol:   method getFullName()
+  location: variable saved of type com.lpu.user_service.entity.User
+[ERROR] /C:/Users/eswar/Documents/omnicharge/user-service/src/main/java/com/lpu/user_service/service/UserService.java:[130,54] cannot find symbol
+  symbol:   method getId()
+  location: variable saved of type com.lpu.user_service.entity.User
+[ERROR] /C:/Users/eswar/Documents/omnicharge/user-service/src/main/java/com/lpu/user_service/service/UserService.java:[136,48] cannot find symbol
+  symbol:   method getEmail()
+  location: variable req of type com.lpu.user_service.dto.AuthDtos.ForgotPasswordRequest
+[ERROR] /C:/Users/eswar/Documents/omnicharge/user-service/src/main/java/com/lpu/user_service/service/UserService.java:[137,94] cannot find symbol
+  symbol:   method getEmail()
+  location: variable req of type com.lpu.user_service.dto.AuthDtos.ForgotPasswordRequest
+[ERROR] /C:/Users/eswar/Documents/omnicharge/user-service/src/main/java/com/lpu/user_service/service/UserService.java:[138,90] cannot find symbol
+  symbol:   method getEmail()
+  location: variable u of type com.lpu.user_service.entity.User
+[ERROR] /C:/Users/eswar/Documents/omnicharge/user-service/src/main/java/com/lpu/user_service/service/UserService.java:[139,9] cannot find symbol
+  symbol:   variable log
+  location: class com.lpu.user_service.service.UserService
+[ERROR] /C:/Users/eswar/Documents/omnicharge/user-service/src/main/java/com/lpu/user_service/service/UserService.java:[139,55] cannot find symbol
+  symbol:   method getEmail()
+  location: variable u of type com.lpu.user_service.entity.User
+[ERROR] /C:/Users/eswar/Documents/omnicharge/user-service/src/main/java/com/lpu/user_service/service/UserService.java:[144,17] cannot find symbol
+  symbol:   method getNewPassword()
+  location: variable req of type com.lpu.user_service.dto.AuthDtos.ResetPasswordRequest
+[ERROR] /C:/Users/eswar/Documents/omnicharge/user-service/src/main/java/com/lpu/user_service/service/UserService.java:[144,45] cannot find symbol
+  symbol:   method getConfirmPassword()
+  location: variable req of type com.lpu.user_service.dto.AuthDtos.ResetPasswordRequest
+[ERROR] /C:/Users/eswar/Documents/omnicharge/user-service/src/main/java/com/lpu/user_service/service/UserService.java:[146,48] cannot find symbol
+  symbol:   method getEmail()
+  location: variable req of type com.lpu.user_service.dto.AuthDtos.ResetPasswordRequest
+[ERROR] /C:/Users/eswar/Documents/omnicharge/user-service/src/main/java/com/lpu/user_service/service/UserService.java:[148,49] cannot find symbol
+  symbol:   method getNewPassword()
+  location: variable req of type com.lpu.user_service.dto.AuthDtos.ResetPasswordRequest
+[ERROR] /C:/Users/eswar/Documents/omnicharge/user-service/src/main/java/com/lpu/user_service/service/UserService.java:[150,9] cannot find symbol
+  symbol:   variable log
+  location: class com.lpu.user_service.service.UserService
+[ERROR] /C:/Users/eswar/Documents/omnicharge/user-service/src/main/java/com/lpu/user_service/service/UserService.java:[150,45] cannot find symbol
+  symbol:   method getEmail()
+  location: variable u of type com.lpu.user_service.entity.User
+[ERROR] /C:/Users/eswar/Documents/omnicharge/user-service/src/main/java/com/lpu/user_service/service/UserService.java:[157,41] cannot find symbol
+  symbol:   method getCurrentPassword()
+  location: variable req of type com.lpu.user_service.dto.AuthDtos.UpdatePasswordRequest
+[ERROR] /C:/Users/eswar/Documents/omnicharge/user-service/src/main/java/com/lpu/user_service/service/UserService.java:[157,65] cannot find symbol
+  symbol:   method getPassword()
+  location: variable u of type com.lpu.user_service.entity.User
+[ERROR] /C:/Users/eswar/Documents/omnicharge/user-service/src/main/java/com/lpu/user_service/service/UserService.java:[159,49] cannot find symbol
+  symbol:   method getNewPassword()
+  location: variable req of type com.lpu.user_service.dto.AuthDtos.UpdatePasswordRequest
+[ERROR] /C:/Users/eswar/Documents/omnicharge/user-service/src/main/java/com/lpu/user_service/service/UserService.java:[161,9] cannot find symbol
+  symbol:   variable log
+  location: class com.lpu.user_service.service.UserService
+[ERROR] /C:/Users/eswar/Documents/omnicharge/user-service/src/main/java/com/lpu/user_service/service/UserService.java:[171,26] cannot find symbol
+  symbol:   method getCreatedAt()
+  location: variable u of type com.lpu.user_service.entity.User
+[INFO] 100 errors 
+[INFO] -------------------------------------------------------------
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD FAILURE
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  5.884 s
+[INFO] Finished at: 2026-03-28T15:26:26+05:30
+[INFO] ------------------------------------------------------------------------
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-compiler-plugin:3.13.0:compile (default-compile) on project user-service: Compilation failure: Compilation failure: 
+[ERROR] /C:/Users/eswar/Documents/omnicharge/user-service/src/main/java/com/lpu/user_service/controller/AuthController.java:[22,31] variable userService not initialized in the default constructor
+[ERROR] /C:/Users/eswar/Documents/omnicharge/user-service/src/main/java/com/lpu/user_service/controller/AuthController.java:[23,27] variable jwtUtil not initialized in the default constructor
+[ERROR] /C:/Users/eswar/Documents/omnicharge/user-service/src/main/java/com/lpu/user_service/service/UserService.java:[29,45] cannot find symbol
+[ERROR]   symbol:   method getEmail()
+[ERROR]   location: variable req of type com.lpu.user_service.dto.AuthDtos.RegisterRequest
+[ERROR] /C:/Users/eswar/Documents/omnicharge/user-service/src/main/java/com/lpu/user_service/service/UserService.java:[31,52] cannot find symbol
+[ERROR]   symbol:   method getMobileNumber()
+[ERROR]   location: variable req of type com.lpu.user_service.dto.AuthDtos.RegisterRequest
+[ERROR] /C:/Users/eswar/Documents/omnicharge/user-service/src/main/java/com/lpu/user_service/service/UserService.java:[35,26] cannot find symbol
+[ERROR]   symbol:   method getFullName()
+[ERROR]   location: variable req of type com.lpu.user_service.dto.AuthDtos.RegisterRequest
+[ERROR] /C:/Users/eswar/Documents/omnicharge/user-service/src/main/java/com/lpu/user_service/service/UserService.java:[36,23] cannot find symbol
+[ERROR]   symbol:   method getEmail()
+[ERROR]   location: variable req of type com.lpu.user_service.dto.AuthDtos.RegisterRequest
+[ERROR] /C:/Users/eswar/Documents/omnicharge/user-service/src/main/java/com/lpu/user_service/service/UserService.java:[37,49] cannot find symbol
+[ERROR]   symbol:   method getPassword()
+[ERROR]   location: variable req of type com.lpu.user_service.dto.AuthDtos.RegisterRequest
+[ERROR] /C:/Users/eswar/Documents/omnicharge/user-service/src/main/java/com/lpu/user_service/service/UserService.java:[38,30] cannot find symbol
+[ERROR]   symbol:   method getMobileNumber()
+[ERROR]   location: variable req of type com.lpu.user_service.dto.AuthDtos.RegisterRequest
+[ERROR] /C:/Users/eswar/Documents/omnicharge/user-service/src/main/java/com/lpu/user_service/service/UserService.java:[39,10] cannot find symbol
+[ERROR]   symbol:   method setRole(com.lpu.user_service.entity.User.Role)
+[ERROR]   location: variable u of type com.lpu.user_service.entity.User
+[ERROR] /C:/Users/eswar/Documents/omnicharge/user-service/src/main/java/com/lpu/user_service/service/UserService.java:[40,10] cannot find symbol
+[ERROR]   symbol:   method setEnabled(boolean)
+[ERROR]   location: variable u of type com.lpu.user_service.entity.User
+[ERROR] /C:/Users/eswar/Documents/omnicharge/user-service/src/main/java/com/lpu/user_service/service/UserService.java:[42,89] cannot find symbol
+[ERROR]   symbol:   method getEmail()
+[ERROR]   location: variable saved of type com.lpu.user_service.entity.User
+[ERROR] /C:/Users/eswar/Documents/omnicharge/user-service/src/main/java/com/lpu/user_service/service/UserService.java:[43,9] cannot find symbol
+[ERROR]   symbol:   variable log
+[ERROR]   location: class com.lpu.user_service.service.UserService
+[ERROR] /C:/Users/eswar/Documents/omnicharge/user-service/src/main/java/com/lpu/user_service/service/UserService.java:[43,46] cannot find symbol
+[ERROR]   symbol:   method getEmail()
+[ERROR]   location: variable saved of type com.lpu.user_service.entity.User
+[ERROR] /C:/Users/eswar/Documents/omnicharge/user-service/src/main/java/com/lpu/user_service/service/UserService.java:[44,54] cannot find symbol
+[ERROR]   symbol:   method getId()
+[ERROR]   location: variable saved of type com.lpu.user_service.entity.User
+[ERROR] /C:/Users/eswar/Documents/omnicharge/user-service/src/main/java/com/lpu/user_service/service/UserService.java:[44,69] cannot find symbol
+[ERROR]   symbol:   method getEmail()
+[ERROR]   location: variable saved of type com.lpu.user_service.entity.User
+[ERROR] /C:/Users/eswar/Documents/omnicharge/user-service/src/main/java/com/lpu/user_service/service/UserService.java:[45,22] cannot find symbol
+[ERROR]   symbol:   method getFullName()
+[ERROR]   location: variable saved of type com.lpu.user_service.entity.User
+[ERROR] /C:/Users/eswar/Documents/omnicharge/user-service/src/main/java/com/lpu/user_service/service/UserService.java:[45,43] cannot find symbol
+[ERROR]   symbol:   method getRole()
+[ERROR]   location: variable saved of type com.lpu.user_service.entity.User
+[ERROR] /C:/Users/eswar/Documents/omnicharge/user-service/src/main/java/com/lpu/user_service/service/UserService.java:[49,45] cannot find symbol
+[ERROR]   symbol:   method getEmail()
+[ERROR]   location: variable req of type com.lpu.user_service.dto.AuthDtos.RegisterRequest
+[ERROR] /C:/Users/eswar/Documents/omnicharge/user-service/src/main/java/com/lpu/user_service/service/UserService.java:[51,52] cannot find symbol
+[ERROR]   symbol:   method getMobileNumber()
+[ERROR]   location: variable req of type com.lpu.user_service.dto.AuthDtos.RegisterRequest
+[ERROR] /C:/Users/eswar/Documents/omnicharge/user-service/src/main/java/com/lpu/user_service/service/UserService.java:[55,26] cannot find symbol
+[ERROR]   symbol:   method getFullName()
+[ERROR]   location: variable req of type com.lpu.user_service.dto.AuthDtos.RegisterRequest
+[ERROR] /C:/Users/eswar/Documents/omnicharge/user-service/src/main/java/com/lpu/user_service/service/UserService.java:[56,23] cannot find symbol
+[ERROR]   symbol:   method getEmail()
+[ERROR]   location: variable req of type com.lpu.user_service.dto.AuthDtos.RegisterRequest
+[ERROR] /C:/Users/eswar/Documents/omnicharge/user-service/src/main/java/com/lpu/user_service/service/UserService.java:[57,49] cannot find symbol
+[ERROR]   symbol:   method getPassword()
+[ERROR]   location: variable req of type com.lpu.user_service.dto.AuthDtos.RegisterRequest
+[ERROR] /C:/Users/eswar/Documents/omnicharge/user-service/src/main/java/com/lpu/user_service/service/UserService.java:[58,30] cannot find symbol
+[ERROR]   symbol:   method getMobileNumber()
+[ERROR]   location: variable req of type com.lpu.user_service.dto.AuthDtos.RegisterRequest
+[ERROR] /C:/Users/eswar/Documents/omnicharge/user-service/src/main/java/com/lpu/user_service/service/UserService.java:[59,10] cannot find symbol
+[ERROR]   symbol:   method setRole(com.lpu.user_service.entity.User.Role)
+[ERROR]   location: variable u of type com.lpu.user_service.entity.User
+[ERROR] /C:/Users/eswar/Documents/omnicharge/user-service/src/main/java/com/lpu/user_service/service/UserService.java:[60,10] cannot find symbol
+[ERROR]   symbol:   method setEnabled(boolean)
+[ERROR]   location: variable u of type com.lpu.user_service.entity.User
+[ERROR] /C:/Users/eswar/Documents/omnicharge/user-service/src/main/java/com/lpu/user_service/service/UserService.java:[62,89] cannot find symbol
+[ERROR]   symbol:   method getEmail()
+[ERROR]   location: variable saved of type com.lpu.user_service.entity.User
+[ERROR] /C:/Users/eswar/Documents/omnicharge/user-service/src/main/java/com/lpu/user_service/service/UserService.java:[63,9] cannot find symbol
+[ERROR]   symbol:   variable log
+[ERROR]   location: class com.lpu.user_service.service.UserService
+[ERROR] /C:/Users/eswar/Documents/omnicharge/user-service/src/main/java/com/lpu/user_service/service/UserService.java:[63,47] cannot find symbol
+[ERROR]   symbol:   method getEmail()
+[ERROR]   location: variable saved of type com.lpu.user_service.entity.User
+[ERROR] /C:/Users/eswar/Documents/omnicharge/user-service/src/main/java/com/lpu/user_service/service/UserService.java:[64,54] cannot find symbol
+[ERROR]   symbol:   method getId()
+[ERROR]   location: variable saved of type com.lpu.user_service.entity.User
+[ERROR] /C:/Users/eswar/Documents/omnicharge/user-service/src/main/java/com/lpu/user_service/service/UserService.java:[64,69] cannot find symbol
+[ERROR]   symbol:   method getEmail()
+[ERROR]   location: variable saved of type com.lpu.user_service.entity.User
+[ERROR] /C:/Users/eswar/Documents/omnicharge/user-service/src/main/java/com/lpu/user_service/service/UserService.java:[65,22] cannot find symbol
+[ERROR]   symbol:   method getFullName()
+[ERROR]   location: variable saved of type com.lpu.user_service.entity.User
+[ERROR] /C:/Users/eswar/Documents/omnicharge/user-service/src/main/java/com/lpu/user_service/service/UserService.java:[65,43] cannot find symbol
+[ERROR]   symbol:   method getRole()
+[ERROR]   location: variable saved of type com.lpu.user_service.entity.User
+[ERROR] /C:/Users/eswar/Documents/omnicharge/user-service/src/main/java/com/lpu/user_service/service/UserService.java:[72,45] cannot find symbol
+[ERROR]   symbol:   method getEmail()
+[ERROR]   location: variable req of type com.lpu.user_service.dto.AuthDtos.RegisterRequest
+[ERROR] /C:/Users/eswar/Documents/omnicharge/user-service/src/main/java/com/lpu/user_service/service/UserService.java:[74,52] cannot find symbol
+[ERROR]   symbol:   method getMobileNumber()
+[ERROR]   location: variable req of type com.lpu.user_service.dto.AuthDtos.RegisterRequest
+[ERROR] /C:/Users/eswar/Documents/omnicharge/user-service/src/main/java/com/lpu/user_service/service/UserService.java:[78,26] cannot find symbol
+[ERROR]   symbol:   method getFullName()
+[ERROR]   location: variable req of type com.lpu.user_service.dto.AuthDtos.RegisterRequest
+[ERROR] /C:/Users/eswar/Documents/omnicharge/user-service/src/main/java/com/lpu/user_service/service/UserService.java:[79,23] cannot find symbol
+[ERROR]   symbol:   method getEmail()
+[ERROR]   location: variable req of type com.lpu.user_service.dto.AuthDtos.RegisterRequest
+[ERROR] /C:/Users/eswar/Documents/omnicharge/user-service/src/main/java/com/lpu/user_service/service/UserService.java:[80,49] cannot find symbol
+[ERROR]   symbol:   method getPassword()
+[ERROR]   location: variable req of type com.lpu.user_service.dto.AuthDtos.RegisterRequest
+[ERROR] /C:/Users/eswar/Documents/omnicharge/user-service/src/main/java/com/lpu/user_service/service/UserService.java:[81,30] cannot find symbol
+[ERROR]   symbol:   method getMobileNumber()
+[ERROR]   location: variable req of type com.lpu.user_service.dto.AuthDtos.RegisterRequest
+[ERROR] /C:/Users/eswar/Documents/omnicharge/user-service/src/main/java/com/lpu/user_service/service/UserService.java:[82,10] cannot find symbol
+[ERROR]   symbol:   method setRole(com.lpu.user_service.entity.User.Role)
+[ERROR]   location: variable u of type com.lpu.user_service.entity.User
+[ERROR] /C:/Users/eswar/Documents/omnicharge/user-service/src/main/java/com/lpu/user_service/service/UserService.java:[83,10] cannot find symbol
+[ERROR]   symbol:   method setEnabled(boolean)
+[ERROR]   location: variable u of type com.lpu.user_service.entity.User
+[ERROR] /C:/Users/eswar/Documents/omnicharge/user-service/src/main/java/com/lpu/user_service/service/UserService.java:[85,89] cannot find symbol
+[ERROR]   symbol:   method getEmail()
+[ERROR]   location: variable saved of type com.lpu.user_service.entity.User
+[ERROR] /C:/Users/eswar/Documents/omnicharge/user-service/src/main/java/com/lpu/user_service/service/UserService.java:[86,9] cannot find symbol
+[ERROR]   symbol:   variable log
+[ERROR]   location: class com.lpu.user_service.service.UserService
+[ERROR] /C:/Users/eswar/Documents/omnicharge/user-service/src/main/java/com/lpu/user_service/service/UserService.java:[86,50] cannot find symbol
+[ERROR]   symbol:   method getEmail()
+[ERROR]   location: variable saved of type com.lpu.user_service.entity.User
+[ERROR] /C:/Users/eswar/Documents/omnicharge/user-service/src/main/java/com/lpu/user_service/service/UserService.java:[87,54] cannot find symbol
+[ERROR]   symbol:   method getId()
+[ERROR]   location: variable saved of type com.lpu.user_service.entity.User
+[ERROR] /C:/Users/eswar/Documents/omnicharge/user-service/src/main/java/com/lpu/user_service/service/UserService.java:[87,69] cannot find symbol
+[ERROR]   symbol:   method getEmail()
+[ERROR]   location: variable saved of type com.lpu.user_service.entity.User
+[ERROR] /C:/Users/eswar/Documents/omnicharge/user-service/src/main/java/com/lpu/user_service/service/UserService.java:[88,22] cannot find symbol
+[ERROR]   symbol:   method getFullName()
+[ERROR]   location: variable saved of type com.lpu.user_service.entity.User
+[ERROR] /C:/Users/eswar/Documents/omnicharge/user-service/src/main/java/com/lpu/user_service/service/UserService.java:[88,43] cannot find symbol
+[ERROR]   symbol:   method getRole()
+[ERROR]   location: variable saved of type com.lpu.user_service.entity.User
+[ERROR] /C:/Users/eswar/Documents/omnicharge/user-service/src/main/java/com/lpu/user_service/service/UserService.java:[93,60] cannot find symbol
+[ERROR]   symbol:   method getEmail()
+[ERROR]   location: variable req of type com.lpu.user_service.dto.AuthDtos.LoginRequest
+[ERROR] /C:/Users/eswar/Documents/omnicharge/user-service/src/main/java/com/lpu/user_service/service/UserService.java:[93,76] cannot find symbol
+[ERROR]   symbol:   method getPassword()
+[ERROR]   location: variable req of type com.lpu.user_service.dto.AuthDtos.LoginRequest
+[ERROR] /C:/Users/eswar/Documents/omnicharge/user-service/src/main/java/com/lpu/user_service/service/UserService.java:[94,48] cannot find symbol
+[ERROR]   symbol:   method getEmail()
+[ERROR]   location: variable req of type com.lpu.user_service.dto.AuthDtos.LoginRequest
+[ERROR] /C:/Users/eswar/Documents/omnicharge/user-service/src/main/java/com/lpu/user_service/service/UserService.java:[96,15] cannot find symbol
+[ERROR]   symbol:   method isEnabled()
+[ERROR]   location: variable u of type com.lpu.user_service.entity.User
+[ERROR] /C:/Users/eswar/Documents/omnicharge/user-service/src/main/java/com/lpu/user_service/service/UserService.java:[98,85] cannot find symbol
+[ERROR]   symbol:   method getEmail()
+[ERROR]   location: variable u of type com.lpu.user_service.entity.User
+[ERROR] /C:/Users/eswar/Documents/omnicharge/user-service/src/main/java/com/lpu/user_service/service/UserService.java:[99,9] cannot find symbol
+[ERROR]   symbol:   variable log
+[ERROR]   location: class com.lpu.user_service.service.UserService
+[ERROR] /C:/Users/eswar/Documents/omnicharge/user-service/src/main/java/com/lpu/user_service/service/UserService.java:[99,32] cannot find symbol
+[ERROR]   symbol:   method getEmail()
+[ERROR]   location: variable u of type com.lpu.user_service.entity.User
+[ERROR] /C:/Users/eswar/Documents/omnicharge/user-service/src/main/java/com/lpu/user_service/service/UserService.java:[100,50] cannot find symbol
+[ERROR]   symbol:   method getId()
+[ERROR]   location: variable u of type com.lpu.user_service.entity.User
+[ERROR] /C:/Users/eswar/Documents/omnicharge/user-service/src/main/java/com/lpu/user_service/service/UserService.java:[100,61] cannot find symbol
+[ERROR]   symbol:   method getEmail()
+[ERROR]   location: variable u of type com.lpu.user_service.entity.User
+[ERROR] /C:/Users/eswar/Documents/omnicharge/user-service/src/main/java/com/lpu/user_service/service/UserService.java:[101,18] cannot find symbol
+[ERROR]   symbol:   method getFullName()
+[ERROR]   location: variable u of type com.lpu.user_service.entity.User
+[ERROR] /C:/Users/eswar/Documents/omnicharge/user-service/src/main/java/com/lpu/user_service/service/UserService.java:[101,35] cannot find symbol
+[ERROR]   symbol:   method getRole()
+[ERROR]   location: variable u of type com.lpu.user_service.entity.User
+[ERROR] /C:/Users/eswar/Documents/omnicharge/user-service/src/main/java/com/lpu/user_service/service/UserService.java:[114,18] cannot find symbol
+[ERROR]   symbol:   method getCreatedAt()
+[ERROR]   location: variable u of type com.lpu.user_service.entity.User
+[ERROR] /C:/Users/eswar/Documents/omnicharge/user-service/src/main/java/com/lpu/user_service/service/UserService.java:[114,45] cannot find symbol
+[ERROR]   symbol:   method getCreatedAt()
+[ERROR]   location: variable u of type com.lpu.user_service.entity.User
+[ERROR] /C:/Users/eswar/Documents/omnicharge/user-service/src/main/java/com/lpu/user_service/service/UserService.java:[113,59] cannot find symbol
+[ERROR]   symbol:   method isEnabled()
+[ERROR]   location: variable u of type com.lpu.user_service.entity.User
+[ERROR] /C:/Users/eswar/Documents/omnicharge/user-service/src/main/java/com/lpu/user_service/service/UserService.java:[113,39] cannot find symbol
+[ERROR]   symbol:   method getRole()
+[ERROR]   location: variable u of type com.lpu.user_service.entity.User
+[ERROR] /C:/Users/eswar/Documents/omnicharge/user-service/src/main/java/com/lpu/user_service/service/UserService.java:[113,18] cannot find symbol
+[ERROR]   symbol:   method getMobileNumber()
+[ERROR]   location: variable u of type com.lpu.user_service.entity.User
+[ERROR] /C:/Users/eswar/Documents/omnicharge/user-service/src/main/java/com/lpu/user_service/service/UserService.java:[112,78] cannot find symbol
+[ERROR]   symbol:   method getEmail()
+[ERROR]   location: variable u of type com.lpu.user_service.entity.User
+[ERROR] /C:/Users/eswar/Documents/omnicharge/user-service/src/main/java/com/lpu/user_service/service/UserService.java:[112,61] cannot find symbol
+[ERROR]   symbol:   method getFullName()
+[ERROR]   location: variable u of type com.lpu.user_service.entity.User
+[ERROR] /C:/Users/eswar/Documents/omnicharge/user-service/src/main/java/com/lpu/user_service/service/UserService.java:[112,50] cannot find symbol
+[ERROR]   symbol:   method getId()
+[ERROR]   location: variable u of type com.lpu.user_service.entity.User
+[ERROR] /C:/Users/eswar/Documents/omnicharge/user-service/src/main/java/com/lpu/user_service/service/UserService.java:[120,16] cannot find symbol
+[ERROR]   symbol:   method getFullName()
+[ERROR]   location: variable req of type com.lpu.user_service.dto.AuthDtos.UpdateProfileRequest
+[ERROR] /C:/Users/eswar/Documents/omnicharge/user-service/src/main/java/com/lpu/user_service/service/UserService.java:[120,46] cannot find symbol
+[ERROR]   symbol:   method getFullName()
+[ERROR]   location: variable req of type com.lpu.user_service.dto.AuthDtos.UpdateProfileRequest
+[ERROR] /C:/Users/eswar/Documents/omnicharge/user-service/src/main/java/com/lpu/user_service/service/UserService.java:[121,30] cannot find symbol
+[ERROR]   symbol:   method getFullName()
+[ERROR]   location: variable req of type com.lpu.user_service.dto.AuthDtos.UpdateProfileRequest
+[ERROR] /C:/Users/eswar/Documents/omnicharge/user-service/src/main/java/com/lpu/user_service/service/UserService.java:[122,16] cannot find symbol
+[ERROR]   symbol:   method getMobileNumber()
+[ERROR]   location: variable req of type com.lpu.user_service.dto.AuthDtos.UpdateProfileRequest
+[ERROR] /C:/Users/eswar/Documents/omnicharge/user-service/src/main/java/com/lpu/user_service/service/UserService.java:[122,50] cannot find symbol
+[ERROR]   symbol:   method getMobileNumber()
+[ERROR]   location: variable req of type com.lpu.user_service.dto.AuthDtos.UpdateProfileRequest
+[ERROR] /C:/Users/eswar/Documents/omnicharge/user-service/src/main/java/com/lpu/user_service/service/UserService.java:[123,56] cannot find symbol
+[ERROR]   symbol:   method getMobileNumber()
+[ERROR]   location: variable req of type com.lpu.user_service.dto.AuthDtos.UpdateProfileRequest
+[ERROR] /C:/Users/eswar/Documents/omnicharge/user-service/src/main/java/com/lpu/user_service/service/UserService.java:[124,23] cannot find symbol
+[ERROR]   symbol:   method getMobileNumber()
+[ERROR]   location: variable u of type com.lpu.user_service.entity.User
+[ERROR] /C:/Users/eswar/Documents/omnicharge/user-service/src/main/java/com/lpu/user_service/service/UserService.java:[124,52] cannot find symbol
+[ERROR]   symbol:   method getMobileNumber()
+[ERROR]   location: variable req of type com.lpu.user_service.dto.AuthDtos.UpdateProfileRequest
+[ERROR] /C:/Users/eswar/Documents/omnicharge/user-service/src/main/java/com/lpu/user_service/service/UserService.java:[126,34] cannot find symbol
+[ERROR]   symbol:   method getMobileNumber()
+[ERROR]   location: variable req of type com.lpu.user_service.dto.AuthDtos.UpdateProfileRequest
+[ERROR] /C:/Users/eswar/Documents/omnicharge/user-service/src/main/java/com/lpu/user_service/service/UserService.java:[129,9] cannot find symbol
+[ERROR]   symbol:   variable log
+[ERROR]   location: class com.lpu.user_service.service.UserService
+[ERROR] /C:/Users/eswar/Documents/omnicharge/user-service/src/main/java/com/lpu/user_service/service/UserService.java:[132,22] cannot find symbol
+[ERROR]   symbol:   method getCreatedAt()
+[ERROR]   location: variable saved of type com.lpu.user_service.entity.User
+[ERROR] /C:/Users/eswar/Documents/omnicharge/user-service/src/main/java/com/lpu/user_service/service/UserService.java:[132,53] cannot find symbol
+[ERROR]   symbol:   method getCreatedAt()
+[ERROR]   location: variable saved of type com.lpu.user_service.entity.User
+[ERROR] /C:/Users/eswar/Documents/omnicharge/user-service/src/main/java/com/lpu/user_service/service/UserService.java:[131,71] cannot find symbol
+[ERROR]   symbol:   method isEnabled()
+[ERROR]   location: variable saved of type com.lpu.user_service.entity.User
+[ERROR] /C:/Users/eswar/Documents/omnicharge/user-service/src/main/java/com/lpu/user_service/service/UserService.java:[131,47] cannot find symbol
+[ERROR]   symbol:   method getRole()
+[ERROR]   location: variable saved of type com.lpu.user_service.entity.User
+[ERROR] /C:/Users/eswar/Documents/omnicharge/user-service/src/main/java/com/lpu/user_service/service/UserService.java:[131,22] cannot find symbol
+[ERROR]   symbol:   method getMobileNumber()
+[ERROR]   location: variable saved of type com.lpu.user_service.entity.User
+[ERROR] /C:/Users/eswar/Documents/omnicharge/user-service/src/main/java/com/lpu/user_service/service/UserService.java:[130,90] cannot find symbol
+[ERROR]   symbol:   method getEmail()
+[ERROR]   location: variable saved of type com.lpu.user_service.entity.User
+[ERROR] /C:/Users/eswar/Documents/omnicharge/user-service/src/main/java/com/lpu/user_service/service/UserService.java:[130,69] cannot find symbol
+[ERROR]   symbol:   method getFullName()
+[ERROR]   location: variable saved of type com.lpu.user_service.entity.User
+[ERROR] /C:/Users/eswar/Documents/omnicharge/user-service/src/main/java/com/lpu/user_service/service/UserService.java:[130,54] cannot find symbol
+[ERROR]   symbol:   method getId()
+[ERROR]   location: variable saved of type com.lpu.user_service.entity.User
+[ERROR] /C:/Users/eswar/Documents/omnicharge/user-service/src/main/java/com/lpu/user_service/service/UserService.java:[136,48] cannot find symbol
+[ERROR]   symbol:   method getEmail()
+[ERROR]   location: variable req of type com.lpu.user_service.dto.AuthDtos.ForgotPasswordRequest
+[ERROR] /C:/Users/eswar/Documents/omnicharge/user-service/src/main/java/com/lpu/user_service/service/UserService.java:[137,94] cannot find symbol
+[ERROR]   symbol:   method getEmail()
+[ERROR]   location: variable req of type com.lpu.user_service.dto.AuthDtos.ForgotPasswordRequest
+[ERROR] /C:/Users/eswar/Documents/omnicharge/user-service/src/main/java/com/lpu/user_service/service/UserService.java:[138,90] cannot find symbol
+[ERROR]   symbol:   method getEmail()
+[ERROR]   location: variable u of type com.lpu.user_service.entity.User
+[ERROR] /C:/Users/eswar/Documents/omnicharge/user-service/src/main/java/com/lpu/user_service/service/UserService.java:[139,9] cannot find symbol
+[ERROR]   symbol:   variable log
+[ERROR]   location: class com.lpu.user_service.service.UserService
+[ERROR] /C:/Users/eswar/Documents/omnicharge/user-service/src/main/java/com/lpu/user_service/service/UserService.java:[139,55] cannot find symbol
+[ERROR]   symbol:   method getEmail()
+[ERROR]   location: variable u of type com.lpu.user_service.entity.User
+[ERROR] /C:/Users/eswar/Documents/omnicharge/user-service/src/main/java/com/lpu/user_service/service/UserService.java:[144,17] cannot find symbol
+[ERROR]   symbol:   method getNewPassword()
+[ERROR]   location: variable req of type com.lpu.user_service.dto.AuthDtos.ResetPasswordRequest
+[ERROR] /C:/Users/eswar/Documents/omnicharge/user-service/src/main/java/com/lpu/user_service/service/UserService.java:[144,45] cannot find symbol
+[ERROR]   symbol:   method getConfirmPassword()
+[ERROR]   location: variable req of type com.lpu.user_service.dto.AuthDtos.ResetPasswordRequest
+[ERROR] /C:/Users/eswar/Documents/omnicharge/user-service/src/main/java/com/lpu/user_service/service/UserService.java:[146,48] cannot find symbol
+[ERROR]   symbol:   method getEmail()
+[ERROR]   location: variable req of type com.lpu.user_service.dto.AuthDtos.ResetPasswordRequest
+[ERROR] /C:/Users/eswar/Documents/omnicharge/user-service/src/main/java/com/lpu/user_service/service/UserService.java:[148,49] cannot find symbol
+[ERROR]   symbol:   method getNewPassword()
+[ERROR]   location: variable req of type com.lpu.user_service.dto.AuthDtos.ResetPasswordRequest
+[ERROR] /C:/Users/eswar/Documents/omnicharge/user-service/src/main/java/com/lpu/user_service/service/UserService.java:[150,9] cannot find symbol
+[ERROR]   symbol:   variable log
+[ERROR]   location: class com.lpu.user_service.service.UserService
+[ERROR] /C:/Users/eswar/Documents/omnicharge/user-service/src/main/java/com/lpu/user_service/service/UserService.java:[150,45] cannot find symbol
+[ERROR]   symbol:   method getEmail()
+[ERROR]   location: variable u of type com.lpu.user_service.entity.User
+[ERROR] /C:/Users/eswar/Documents/omnicharge/user-service/src/main/java/com/lpu/user_service/service/UserService.java:[157,41] cannot find symbol
+[ERROR]   symbol:   method getCurrentPassword()
+[ERROR]   location: variable req of type com.lpu.user_service.dto.AuthDtos.UpdatePasswordRequest
+[ERROR] /C:/Users/eswar/Documents/omnicharge/user-service/src/main/java/com/lpu/user_service/service/UserService.java:[157,65] cannot find symbol
+[ERROR]   symbol:   method getPassword()
+[ERROR]   location: variable u of type com.lpu.user_service.entity.User
+[ERROR] /C:/Users/eswar/Documents/omnicharge/user-service/src/main/java/com/lpu/user_service/service/UserService.java:[159,49] cannot find symbol
+[ERROR]   symbol:   method getNewPassword()
+[ERROR]   location: variable req of type com.lpu.user_service.dto.AuthDtos.UpdatePasswordRequest
+[ERROR] /C:/Users/eswar/Documents/omnicharge/user-service/src/main/java/com/lpu/user_service/service/UserService.java:[161,9] cannot find symbol
+[ERROR]   symbol:   variable log
+[ERROR]   location: class com.lpu.user_service.service.UserService
+[ERROR] /C:/Users/eswar/Documents/omnicharge/user-service/src/main/java/com/lpu/user_service/service/UserService.java:[171,26] cannot find symbol
+[ERROR]   symbol:   method getCreatedAt()
+[ERROR]   location: variable u of type com.lpu.user_service.entity.User
+[ERROR] -> [Help 1]
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException

@@ -1,0 +1,69 @@
+package com.lpu.operator_service.service;
+import com.lpu.operator_service.dto.OperatorDtos; import com.lpu.operator_service.entity.Operator; import com.lpu.operator_service.entity.RechargePlan;
+import com.lpu.operator_service.repository.OperatorRepository; import com.lpu.operator_service.repository.RechargePlanRepository;
+import org.junit.jupiter.api.*; import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.*; import org.mockito.junit.jupiter.MockitoExtension; import org.mockito.junit.jupiter.MockitoSettings; import org.mockito.quality.Strictness;
+import java.util.*; import static org.junit.jupiter.api.Assertions.*; import static org.mockito.ArgumentMatchers.any; import static org.mockito.Mockito.*;
+@ExtendWith(MockitoExtension.class) @MockitoSettings(strictness = Strictness.LENIENT)
+public class OperatorServiceTest {
+    @Mock private OperatorRepository operatorRepository;
+    @Mock private RechargePlanRepository rechargePlanRepository;
+    @InjectMocks private OperatorService operatorService;
+    private Operator op; private RechargePlan plan;
+    @BeforeEach void setUp() {
+        op = new Operator(); op.setId(1L); op.setName("Jio"); op.setCode("JIO"); op.setActive(true);
+        plan = new RechargePlan(); plan.setId(1L); plan.setOperator(op); plan.setPlanName("Basic");
+        plan.setPrice(199.0); plan.setValidityDays(28); plan.setDescription("2GB/day"); plan.setActive(true);
+    }
+    @Test void testGetAllOperators_returnsList() {
+        when(operatorRepository.findByActiveTrue()).thenReturn(List.of(op));
+        List<OperatorDtos.OperatorResponse> r = operatorService.getAllOperators();
+        assertEquals(1, r.size()); assertEquals("Jio", r.get(0).getName());
+    }
+    @Test void testGetAllOperators_emptyList() {
+        when(operatorRepository.findByActiveTrue()).thenReturn(List.of());
+        assertEquals(0, operatorService.getAllOperators().size());
+    }
+    @Test void testAddOperator_success() {
+        when(operatorRepository.save(any())).thenReturn(op);
+        OperatorDtos.OperatorResponse r = operatorService.addOperator("Jio","JIO");
+        assertEquals("Jio", r.getName()); assertTrue(r.isActive());
+    }
+    @Test void testGetPlansByOperator_success() {
+        when(operatorRepository.findById(1L)).thenReturn(Optional.of(op));
+        when(rechargePlanRepository.findByOperatorIdAndActiveTrue(1L)).thenReturn(List.of(plan));
+        List<OperatorDtos.PlanResponse> r = operatorService.getPlansByOperator(1L);
+        assertEquals(1, r.size()); assertEquals("Basic", r.get(0).getPlanName());
+    }
+    @Test void testGetPlansByOperator_notFound_throws() {
+        when(operatorRepository.findById(99L)).thenReturn(Optional.empty());
+        assertThrows(RuntimeException.class, () -> operatorService.getPlansByOperator(99L));
+    }
+    @Test void testGetPlanById_success() {
+        when(rechargePlanRepository.findById(1L)).thenReturn(Optional.of(plan));
+        OperatorDtos.PlanResponse r = operatorService.getPlanById(1L);
+        assertEquals(199.0, r.getPrice()); assertEquals(28, r.getValidityDays());
+    }
+    @Test void testGetPlanById_notFound_throws() {
+        when(rechargePlanRepository.findById(99L)).thenReturn(Optional.empty());
+        assertThrows(RuntimeException.class, () -> operatorService.getPlanById(99L));
+    }
+    @Test void testUpdatePlan_success() {
+        when(rechargePlanRepository.findById(1L)).thenReturn(Optional.of(plan));
+        when(rechargePlanRepository.save(any())).thenReturn(plan);
+        assertNotNull(operatorService.updatePlan(1L, 299.0, 56));
+    }
+    @Test void testUpdatePlan_notFound_throws() {
+        when(rechargePlanRepository.findById(99L)).thenReturn(Optional.empty());
+        assertThrows(RuntimeException.class, () -> operatorService.updatePlan(99L, 299.0, 56));
+    }
+    @Test void testDeactivateOperator_success() {
+        when(operatorRepository.findById(1L)).thenReturn(Optional.of(op));
+        when(operatorRepository.save(any())).thenReturn(op);
+        assertTrue(operatorService.deactivateOperator(1L).contains("deactivated"));
+    }
+    @Test void testDeactivateOperator_notFound_throws() {
+        when(operatorRepository.findById(99L)).thenReturn(Optional.empty());
+        assertThrows(RuntimeException.class, () -> operatorService.deactivateOperator(99L));
+    }
+}

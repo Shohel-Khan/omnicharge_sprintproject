@@ -1,0 +1,30 @@
+package com.lpu.notification_service.service;
+import com.lpu.notification_service.dto.NotificationDtos;
+import com.lpu.notification_service.entity.Notification;
+import com.lpu.notification_service.repository.NotificationRepository;
+import lombok.RequiredArgsConstructor; import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Service;
+import java.util.List; import java.util.stream.Collectors;
+@Slf4j @Service @RequiredArgsConstructor
+public class NotificationService {
+    private final NotificationRepository notificationRepository;
+    public NotificationDtos.NotificationResponse sendNotification(NotificationDtos.NotificationRequest req) {
+        log.info("Sending {} to mobile: {}", req.getType(), req.getMobileNumber());
+        Notification n = new Notification(); n.setUserId(req.getUserId());
+        n.setMobileNumber(req.getMobileNumber()); n.setMessage(req.getMessage());
+        try { n.setType(Notification.NotificationType.valueOf(req.getType())); }
+        catch (Exception e) { n.setType(Notification.NotificationType.SMS); }
+        n.setStatus(Notification.NotificationStatus.SENT);
+        Notification saved = notificationRepository.save(n);
+        log.info("Notification saved id: {}", saved.getId());
+        return map(saved);
+    }
+    public List<NotificationDtos.NotificationResponse> getByUser(Long userId) {
+        return notificationRepository.findByUserIdOrderBySentAtDesc(userId).stream().map(this::map).collect(Collectors.toList()); }
+    public List<NotificationDtos.NotificationResponse> getByMobile(String mobile) {
+        return notificationRepository.findByMobileNumberOrderBySentAtDesc(mobile).stream().map(this::map).collect(Collectors.toList()); }
+    private NotificationDtos.NotificationResponse map(Notification n) {
+        return new NotificationDtos.NotificationResponse(n.getId(), n.getUserId(), n.getMobileNumber(),
+            n.getMessage(), n.getType().name(), n.getStatus().name(),
+            n.getSentAt() != null ? n.getSentAt().toString() : ""); }
+}

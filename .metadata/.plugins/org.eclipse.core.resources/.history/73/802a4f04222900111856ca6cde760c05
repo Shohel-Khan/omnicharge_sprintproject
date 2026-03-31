@@ -1,0 +1,65 @@
+package com.lpu.payment_service.service;
+
+import com.lpu.payment_service.dto.PaymentDtos;
+import com.lpu.payment_service.entity.Payment;
+import com.lpu.payment_service.repository.PaymentRepository;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Service;
+import java.util.List;
+import java.util.UUID;
+import java.util.stream.Collectors;
+
+@Slf4j
+@Service
+@RequiredArgsConstructor
+public class PaymentService {
+	private final PaymentRepository paymentRepository;
+
+	public PaymentDtos.PaymentResponse processPayment(PaymentDtos.PaymentRequest req) {
+		log.info("Processing payment for user: {} recharge: {} amount: {}", req.getUserId(), req.getRechargeId(),
+				req.getAmount());
+		if (paymentRepository.findByRechargeId(req.getRechargeId()).isPresent())
+			throw new RuntimeException("Payment already processed for recharge id: " + req.getRechargeId());
+		Payment pay = new Payment();
+		pay.setUserId(req.getUserId());
+		pay.setRechargeId(req.getRechargeId());
+		pay.setAmount(req.getAmount());
+		pay.setTransactionId("TXN" + UUID.randomUUID().toString().replace("-", "").toUpperCase().substring(0, 12));
+		try {
+			pay.setPaymentMethod(Payment.PaymentMethod.valueOf(req.getPaymentMethod()));
+		} catch (Exception e) {
+			pay.setPaymentMethod(Payment.PaymentMethod.UPI);
+		}
+		pay.setStatus(Payment.PaymentStatus.PENDING);
+		Payment saved = paymentRepository.save(pay);
+		saved.setStatus(Payment.PaymentStatus.SUCCESS);
+		paymentRepository.save(saved);
+		log.info("Payment successful. TxnId: {}", saved.getTransactionId());
+		return map(saved);
+	}
+
+	public List<PaymentDtos.PaymentResponse> getByUser(Long userId) {
+		log.info("Fetching payments for user: {}", userId);
+		return paymentRepository.findByUserIdOrderByCreatedAtDesc(userId).stream().map(this::map)
+				.collect(Collectors.toList());
+	}
+
+	public PaymentDtos.PaymentResponse getByTransactionId(String txnId) {
+		Payment pay = paymentRepository.findByTransactionId(txnId)
+				.orElseThrow(() -> new RuntimeException("Payment not found with transaction id: " + txnId));
+		return map(pay);
+	}
+
+	public PaymentDtos.PaymentResponse getByRechargeId(Long rechargeId) {
+		Payment pay = paymentRepository.findByRechargeId(rechargeId)
+				.orElseThrow(() -> new RuntimeException("Payment not found for recharge id: " + rechargeId));
+		return map(pay);
+	}
+
+	private PaymentDtos.PaymentResponse map(Payment p) {
+		return new PaymentDtos.PaymentResponse(p.getId(), p.getTransactionId(), p.getUserId(), p.getRechargeId(),
+				p.getAmount(), p.getStatus().name(), p.getPaymentMethod().name(),
+				p.getCreatedAt() != null ? p.getCreatedAt().toString() : "");
+	}
+}

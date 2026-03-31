@@ -1,0 +1,88 @@
+package com.lpu.recharge_service.service;
+
+import com.lpu.recharge_service.client.*;
+import com.lpu.recharge_service.config.RabbitMQConfig;
+import com.lpu.recharge_service.dto.RechargeDtos;
+import com.lpu.recharge_service.entity.Recharge;
+import com.lpu.recharge_service.messaging.NotificationEvent;
+import com.lpu.recharge_service.repository.RechargeRepository;
+import io.github.resilience4j.circuitbreaker.annotation.CircuitBreaker;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.amqp.rabbit.core.RabbitTemplate;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
+import org.springframework.stereotype.Service;
+import java.util.List;
+import java.util.stream.Collectors;
+
+@Slf4j
+@Service
+@RequiredArgsConstructor
+public class RechargeService {
+
+	private final RechargeRepository rechargeRepository;
+	private final OperatorClient operatorClient;
+	private final PaymentClient paymentClient;
+	private final NotificationClient notificationClient;
+	private final RabbitTemplate rabbitTemplate;
+
+	@CacheEvict(value = "rechargeHistory", key = "#req.userId")
+	@CircuitBreaker(name = "operatorService", fallbackMethod = "rechargeServiceFallback")
+	public RechargeDtos.RechargeResponse initiateRecharge(RechargeDtos.RechargeRequest req) {
+		log.info("=== RECHARGE INITIATED === mobile: {} plan: {}", req.getMobileNumber(), req.getPlanId());
+
+		// STEP 1 — validate plan via operator-service (Feign + Circuit Breaker)
+		RechargeDtos.OperatorApiResponse opResp = operatorClient.getPlanById(req.getPlanId());
+		if (!opResp.isSuccess() || opResp.getData() == null)
+			throw new RuntimeException("Invalid plan selected. Plan ID: " + req.getPlanId());
+		RechargeDtos.PlanDetails plan = opResp.getData();
+		log.info("Plan validated: {} Rs.{} for {} days", plan.getPlanName(), plan.getPrice(), plan.getValidityDays());
+
+		// STEP 2 — save as PENDING. User must call /api/payments/process with chosen
+		// payment mode.
+		Recharge r = new Recharge();
+		r.setUserId(req.getUserId());
+		r.setMobileNumber(req.getMobileNumber());
+		r.setOperatorId(plan.getOperatorId());
+		r.setOperatorName(plan.getOperatorName());
+		r.setPlanId(plan.getId());
+		r.setPlanName(plan.getPlanName());
+		r.setAmount(plan.getPrice());
+		r.setValidityDays(plan.getValidityDays());
+		r.setStatus(Recharge.RechargeStatus.PENDING);
+		Recharge saved = rechargeRepository.save(r);
+		log.info("=== RECHARGE PENDING === id: {} — user must call /api/payments/process", saved.getId());
+		return map(saved);
+	} // ← this closing brace was missing in your file
+
+	// Called automatically when Circuit Breaker is OPEN
+	public RechargeDtos.RechargeResponse rechargeServiceFallback(RechargeDtos.RechargeRequest req, Throwable t) {
+		log.error("CIRCUIT BREAKER OPEN. Reason: {}", t.getMessage());
+		throw new RuntimeException("Operator Service unavailable. Please try again. (Circuit Breaker OPEN)");
+	}
+
+	@Cacheable(value = "rechargeHistory", key = "#userId")
+	public List<RechargeDtos.RechargeResponse> getRechargeHistory(Long userId) {
+		log.info("📦 Cache MISS — fetching from DB for user: {}", userId);
+		return rechargeRepository.findByUserIdOrderByRechargeDateDesc(userId).stream().map(this::map)
+				.collect(Collectors.toList());
+	}
+
+	public List<RechargeDtos.RechargeResponse> getRechargesByMobile(String mobile) {
+		return rechargeRepository.findByMobileNumberOrderByRechargeDateDesc(mobile).stream().map(this::map)
+				.collect(Collectors.toList());
+	}
+
+	public RechargeDtos.RechargeResponse getRechargeById(Long id) {
+		Recharge r = rechargeRepository.findById(id)
+				.orElseThrow(() -> new RuntimeException("Recharge not found with id: " + id));
+		return map(r);
+	}
+
+	private RechargeDtos.RechargeResponse map(Recharge r) {
+		return new RechargeDtos.RechargeResponse(r.getId(), r.getUserId(), r.getMobileNumber(), r.getOperatorName(),
+				r.getPlanName(), r.getAmount(), r.getValidityDays(), r.getStatus().name(),
+				r.getRechargeDate() != null ? r.getRechargeDate().toString() : "");
+	}
+}

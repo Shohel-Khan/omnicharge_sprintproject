@@ -1,0 +1,120 @@
+package com.lpu.user_service;
+import com.lpu.user_service.dto.AuthDtos;
+import com.lpu.user_service.entity.User;
+import com.lpu.user_service.repository.UserRepository;
+import com.lpu.user_service.security.JwtUtil;
+import com.lpu.user_service.security.UserDetailsServiceImpl;
+import com.lpu.user_service.service.UserService;
+import org.junit.jupiter.api.*;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.*;
+import org.mockito.junit.jupiter.MockitoExtension;
+import org.mockito.junit.jupiter.MockitoSettings;
+import org.mockito.quality.Strictness;
+import org.springframework.security.authentication.*;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import java.time.LocalDateTime;
+import java.util.*;
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.*;
+import static org.mockito.Mockito.*;
+@ExtendWith(MockitoExtension.class) @MockitoSettings(strictness = Strictness.LENIENT)
+public class UserServiceTest {
+    @Mock private UserRepository userRepository;
+    @Mock private PasswordEncoder passwordEncoder;
+    @Mock private JwtUtil jwtUtil;
+    @Mock private AuthenticationManager authManager;
+    @Mock private UserDetailsServiceImpl userDetailsService;
+    @InjectMocks private UserService userService;
+    private User testUser;
+
+    @BeforeEach void setUp() {
+        testUser = new User(); testUser.setId(1L); testUser.setEmail("test@gmail.com");
+        testUser.setFullName("Test User"); testUser.setPassword("encoded");
+        testUser.setMobileNumber("9876543210"); testUser.setRole(User.Role.ROLE_USER);
+        testUser.setEnabled(true); testUser.setCreatedAt(LocalDateTime.now());
+    }
+
+    UserDetails mockUD(String email, String role) {
+        return new org.springframework.security.core.userdetails.User(email, "encoded",
+                List.of(new SimpleGrantedAuthority(role)));
+    }
+
+    @Test void testRegister_success() {
+        AuthDtos.RegisterRequest req = new AuthDtos.RegisterRequest();
+        req.setFullName("Test User"); req.setEmail("test@gmail.com");
+        req.setPassword("pass123"); req.setMobileNumber("9876543210");
+        when(userRepository.existsByEmail(any())).thenReturn(false);
+        when(userRepository.existsByMobileNumber(any())).thenReturn(false);
+        when(passwordEncoder.encode(any())).thenReturn("encoded");
+        when(userRepository.save(any())).thenReturn(testUser);
+        when(userDetailsService.loadUserByUsername(any())).thenReturn(mockUD("test@gmail.com","ROLE_USER"));
+        when(jwtUtil.generateToken(any())).thenReturn("token-abc");
+        AuthDtos.AuthResponse r = userService.register(req);
+        assertNotNull(r); assertEquals("token-abc", r.getToken()); assertEquals("ROLE_USER", r.getRole());
+    }
+
+    @Test void testRegister_duplicateEmail_throws() {
+        AuthDtos.RegisterRequest req = new AuthDtos.RegisterRequest();
+        req.setEmail("test@gmail.com"); req.setMobileNumber("9876543210");
+        when(userRepository.existsByEmail("test@gmail.com")).thenReturn(true);
+        assertThrows(RuntimeException.class, () -> userService.register(req));
+    }
+
+    @Test void testRegister_duplicateMobile_throws() {
+        AuthDtos.RegisterRequest req = new AuthDtos.RegisterRequest();
+        req.setEmail("new@gmail.com"); req.setMobileNumber("9876543210");
+        when(userRepository.existsByEmail(any())).thenReturn(false);
+        when(userRepository.existsByMobileNumber("9876543210")).thenReturn(true);
+        assertThrows(RuntimeException.class, () -> userService.register(req));
+    }
+
+    @Test void testLogin_success() {
+        AuthDtos.LoginRequest req = new AuthDtos.LoginRequest();
+        req.setEmail("test@gmail.com"); req.setPassword("pass123");
+        when(authManager.authenticate(any())).thenReturn(null);
+        when(userRepository.findByEmail(any())).thenReturn(Optional.of(testUser));
+        when(userDetailsService.loadUserByUsername(any())).thenReturn(mockUD("test@gmail.com","ROLE_USER"));
+        when(jwtUtil.generateToken(any())).thenReturn("login-token");
+        AuthDtos.AuthResponse r = userService.login(req);
+        assertEquals("login-token", r.getToken());
+    }
+
+    @Test void testLogin_userNotFound_throws() {
+        AuthDtos.LoginRequest req = new AuthDtos.LoginRequest();
+        req.setEmail("gone@gmail.com"); req.setPassword("x");
+        when(authManager.authenticate(any())).thenReturn(null);
+        when(userRepository.findByEmail(any())).thenReturn(Optional.empty());
+        assertThrows(RuntimeException.class, () -> userService.login(req));
+    }
+
+    @Test void testGetProfile_success() {
+        when(userRepository.findByEmail("test@gmail.com")).thenReturn(Optional.of(testUser));
+        AuthDtos.UserProfileResponse r = userService.getProfile("test@gmail.com");
+        assertEquals("test@gmail.com", r.getEmail()); assertEquals("Test User", r.getFullName());
+    }
+
+    @Test void testGetProfile_notFound_throws() {
+        when(userRepository.findByEmail(any())).thenReturn(Optional.empty());
+        assertThrows(RuntimeException.class, () -> userService.getProfile("x@x.com"));
+    }
+
+    @Test void testRegisterAdmin_success() {
+        AuthDtos.RegisterRequest req = new AuthDtos.RegisterRequest();
+        req.setFullName("Admin"); req.setEmail("admin@lpu.com");
+        req.setPassword("admin123"); req.setMobileNumber("9000000001");
+        User adminUser = new User(); adminUser.setId(2L); adminUser.setEmail("admin@lpu.com");
+        adminUser.setFullName("Admin"); adminUser.setRole(User.Role.ROLE_ADMIN);
+        adminUser.setEnabled(true); adminUser.setCreatedAt(LocalDateTime.now());
+        when(userRepository.existsByEmail(any())).thenReturn(false);
+        when(userRepository.existsByMobileNumber(any())).thenReturn(false);
+        when(passwordEncoder.encode(any())).thenReturn("encoded");
+        when(userRepository.save(any())).thenReturn(adminUser);
+        when(userDetailsService.loadUserByUsername(any())).thenReturn(mockUD("admin@lpu.com","ROLE_ADMIN"));
+        when(jwtUtil.generateToken(any())).thenReturn("admin-token");
+        AuthDtos.AuthResponse r = userService.registerAdmin(req);
+        assertEquals("ROLE_ADMIN", r.getRole());
+    }
+}

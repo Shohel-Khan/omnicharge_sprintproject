@@ -1,0 +1,5 @@
+package com.lpu.recharge_service.security;
+
+public class SecurityConfig {
+
+}

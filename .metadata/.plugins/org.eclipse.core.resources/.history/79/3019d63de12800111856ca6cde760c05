@@ -1,0 +1,78 @@
+package com.lpu.recharge_service;
+import com.lpu.recharge_service.client.*;
+import com.lpu.recharge_service.dto.RechargeDtos;
+import com.lpu.recharge_service.entity.Recharge;
+import com.lpu.recharge_service.repository.RechargeRepository;
+import com.lpu.recharge_service.service.RechargeService;
+import org.junit.jupiter.api.*; import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.*; import org.mockito.junit.jupiter.MockitoExtension; import org.mockito.junit.jupiter.MockitoSettings; import org.mockito.quality.Strictness;
+import org.springframework.amqp.rabbit.core.RabbitTemplate;
+import java.time.LocalDateTime; import java.util.*;
+import static org.junit.jupiter.api.Assertions.*; import static org.mockito.ArgumentMatchers.*; import static org.mockito.Mockito.*;
+@ExtendWith(MockitoExtension.class) @MockitoSettings(strictness = Strictness.LENIENT)
+public class RechargeServiceTest {
+    @Mock private RechargeRepository rechargeRepository;
+    @Mock private OperatorClient operatorClient;
+    @Mock private PaymentClient paymentClient;
+    @Mock private NotificationClient notificationClient;
+    @Mock private RabbitTemplate rabbitTemplate;
+    @InjectMocks private RechargeService rechargeService;
+    private Recharge testRecharge; private RechargeDtos.OperatorApiResponse opResp; private RechargeDtos.PaymentApiResponse payResp;
+    @BeforeEach void setUp() {
+        RechargeDtos.PlanDetails plan = new RechargeDtos.PlanDetails();
+        plan.setId(1L); plan.setOperatorId(1L); plan.setOperatorName("Jio"); plan.setPlanName("Basic"); plan.setPrice(199.0); plan.setValidityDays(28);
+        opResp = new RechargeDtos.OperatorApiResponse(); opResp.setSuccess(true); opResp.setData(plan);
+        payResp = new RechargeDtos.PaymentApiResponse(); payResp.setSuccess(true);
+        testRecharge = new Recharge(); testRecharge.setId(1L); testRecharge.setUserId(1L);
+        testRecharge.setMobileNumber("9876543210"); testRecharge.setOperatorId(1L); testRecharge.setOperatorName("Jio");
+        testRecharge.setPlanId(1L); testRecharge.setPlanName("Basic"); testRecharge.setAmount(199.0);
+        testRecharge.setValidityDays(28); testRecharge.setStatus(Recharge.RechargeStatus.SUCCESS);
+        testRecharge.setRechargeDate(LocalDateTime.now());
+    }
+    @Test void testInitiateRecharge_success() {
+        RechargeDtos.RechargeRequest req = new RechargeDtos.RechargeRequest(); req.setUserId(1L); req.setMobileNumber("9876543210"); req.setPlanId(1L);
+        when(operatorClient.getPlanById(1L)).thenReturn(opResp);
+        when(paymentClient.processPayment(any())).thenReturn(payResp);
+        when(rechargeRepository.save(any())).thenReturn(testRecharge);
+        doNothing().when(rabbitTemplate).convertAndSend(anyString(), anyString(), any(Object.class));
+        RechargeDtos.RechargeResponse r = rechargeService.initiateRecharge(req);
+        assertNotNull(r); assertEquals("9876543210", r.getMobileNumber()); assertEquals(199.0, r.getAmount());
+    }
+    @Test void testInitiateRecharge_invalidPlan_throws() {
+        RechargeDtos.RechargeRequest req = new RechargeDtos.RechargeRequest(); req.setUserId(1L); req.setMobileNumber("9876543210"); req.setPlanId(99L);
+        RechargeDtos.OperatorApiResponse fail = new RechargeDtos.OperatorApiResponse(); fail.setSuccess(false);
+        when(operatorClient.getPlanById(99L)).thenReturn(fail);
+        assertThrows(RuntimeException.class, () -> rechargeService.initiateRecharge(req));
+    }
+    @Test void testGetRechargeHistory_returnsList() {
+        when(rechargeRepository.findByUserIdOrderByRechargeDateDesc(1L)).thenReturn(List.of(testRecharge));
+        assertEquals(1, rechargeService.getRechargeHistory(1L).size());
+    }
+    @Test void testGetRechargeHistory_emptyList() {
+        when(rechargeRepository.findByUserIdOrderByRechargeDateDesc(99L)).thenReturn(List.of());
+        assertEquals(0, rechargeService.getRechargeHistory(99L).size());
+    }
+    @Test void testGetRechargeById_success() {
+        when(rechargeRepository.findById(1L)).thenReturn(Optional.of(testRecharge));
+        assertEquals("SUCCESS", rechargeService.getRechargeById(1L).getStatus());
+    }
+    @Test void testGetRechargeById_notFound_throws() {
+        when(rechargeRepository.findById(99L)).thenReturn(Optional.empty());
+        assertThrows(RuntimeException.class, () -> rechargeService.getRechargeById(99L));
+    }
+    @Test void testGetRechargesByMobile() {
+        when(rechargeRepository.findByMobileNumberOrderByRechargeDateDesc("9876543210")).thenReturn(List.of(testRecharge));
+        assertEquals(199.0, rechargeService.getRechargesByMobile("9876543210").get(0).getAmount());
+    }
+    @Test void testRabbitMQ_fallbackToFeign_whenRabbitDown() {
+        RechargeDtos.RechargeRequest req = new RechargeDtos.RechargeRequest(); req.setUserId(1L); req.setMobileNumber("9876543210"); req.setPlanId(1L);
+        when(operatorClient.getPlanById(1L)).thenReturn(opResp);
+        when(paymentClient.processPayment(any())).thenReturn(payResp);
+        when(rechargeRepository.save(any())).thenReturn(testRecharge);
+        doThrow(new RuntimeException("RabbitMQ down")).when(rabbitTemplate).convertAndSend(anyString(), anyString(), any(Object.class));
+        RechargeDtos.NotificationApiResponse nr = new RechargeDtos.NotificationApiResponse(); nr.setSuccess(true);
+        when(notificationClient.sendNotification(any())).thenReturn(nr);
+        assertNotNull(rechargeService.initiateRecharge(req));
+        verify(notificationClient).sendNotification(any());
+    }
+}

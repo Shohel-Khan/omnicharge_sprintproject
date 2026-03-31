@@ -1,0 +1,150 @@
+package com.lpu.operator_service.service;
+
+import com.lpu.operator_service.dto.OperatorDtos;
+import com.lpu.operator_service.entity.Operator;
+import com.lpu.operator_service.entity.RechargePlan;
+import com.lpu.operator_service.repository.OperatorRepository;
+import com.lpu.operator_service.repository.RechargePlanRepository;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.cache.annotation.*;
+import org.springframework.stereotype.Service;
+
+import java.util.List;
+import java.util.stream.Collectors;
+
+@Slf4j
+@Service
+@RequiredArgsConstructor
+public class OperatorService {
+
+    private final OperatorRepository operatorRepository;
+    private final RechargePlanRepository rechargePlanRepository;
+
+    // ─── READ: cached in Redis ────────────────────────────────
+
+    /**
+     * CACHED: Redis key = "operators::allActive"
+     * First call hits DB. Subsequent calls return from Redis.
+     * TTL = 30 min (configured in CacheConfig).
+     */
+    @Cacheable(value = "operators", key = "'allActive'")
+    public List<OperatorDtos.OperatorResponse> getAllOperators() {
+        log.info("📦 Cache MISS — fetching operators from DB");
+        return operatorRepository.findByActiveTrue().stream()
+                .map(o -> new OperatorDtos.OperatorResponse(o.getId(), o.getName(), o.getCode(), o.isActive()))
+                .collect(Collectors.toList());
+    }
+
+    /**
+     * CACHED: Redis key = "operatorPlans::<operatorId>"
+     * Each operator's plans cached separately.
+     */
+    @Cacheable(value = "operatorPlans", key = "#id")
+    public List<OperatorDtos.PlanResponse> getPlansByOperator(Long id) {
+        log.info("📦 Cache MISS — fetching plans from DB for operator: {}", id);
+        Operator op = operatorRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Operator not found with id: " + id));
+        return rechargePlanRepository.findByOperatorIdAndActiveTrue(id).stream()
+                .map(p -> new OperatorDtos.PlanResponse(p.getId(), op.getId(), op.getName(),
+                        p.getPlanName(), p.getPrice(), p.getValidityDays(), p.getDescription()))
+                .collect(Collectors.toList());
+    }
+
+    @Cacheable(value = "operatorPlans", key = "'plan_' + #planId")
+    public OperatorDtos.PlanResponse getPlanById(Long planId) {
+        log.info("📦 Cache MISS — fetching plan from DB: {}", planId);
+        RechargePlan p = rechargePlanRepository.findById(planId)
+                .orElseThrow(() -> new RuntimeException("Plan not found with id: " + planId));
+        return new OperatorDtos.PlanResponse(p.getId(), p.getOperator().getId(),
+                p.getOperator().getName(), p.getPlanName(), p.getPrice(),
+                p.getValidityDays(), p.getDescription());
+    }
+
+    // ─── WRITE: evict stale cache on mutations ────────────────
+
+    /**
+     * CACHE EVICT: adding an operator invalidates the "allActive" list
+     * so next GET fetches fresh data from DB.
+     */
+    @CacheEvict(value = "operators", allEntries = true)
+    public OperatorDtos.OperatorResponse addOperator(String name, String code) {
+        log.info("Adding operator: {} — evicting operators cache", name);
+        Operator op = new Operator();
+        op.setName(name); op.setCode(code); op.setActive(true);
+        Operator saved = operatorRepository.save(op);
+        log.info("Operator added id: {}", saved.getId());
+        return new OperatorDtos.OperatorResponse(saved.getId(), saved.getName(),
+                saved.getCode(), saved.isActive());
+    }
+
+    /**
+     * CACHE EVICT: new plan evicts that operator's plan list from cache.
+     */
+    @Caching(evict = {
+        @CacheEvict(value = "operatorPlans", key = "#opId"),
+        @CacheEvict(value = "operatorPlans", allEntries = true)
+    })
+    public OperatorDtos.PlanResponse addPlan(Long opId, String planName,
+            Double price, Integer validityDays, String desc) {
+        log.info("Adding plan {} for operator: {} — evicting plans cache", planName, opId);
+        Operator op = operatorRepository.findById(opId)
+                .orElseThrow(() -> new RuntimeException("Operator not found"));
+        RechargePlan p = new RechargePlan();
+        p.setOperator(op); p.setPlanName(planName); p.setPrice(price);
+        p.setValidityDays(validityDays); p.setDescription(desc); p.setActive(true);
+        RechargePlan saved = rechargePlanRepository.save(p);
+        return new OperatorDtos.PlanResponse(saved.getId(), op.getId(), op.getName(),
+                saved.getPlanName(), saved.getPrice(), saved.getValidityDays(), saved.getDescription());
+    }
+
+    @Caching(evict = {
+        @CacheEvict(value = "operatorPlans", key = "#planId"),
+        @CacheEvict(value = "operatorPlans", key = "'plan_' + #planId"),
+        @CacheEvict(value = "operatorPlans", allEntries = true)
+    })
+    public OperatorDtos.PlanResponse updatePlan(Long planId, Double price, Integer validityDays) {
+        log.info("Updating plan: {} — evicting plans cache", planId);
+        RechargePlan p = rechargePlanRepository.findById(planId)
+                .orElseThrow(() -> new RuntimeException("Plan not found with id: " + planId));
+        p.setPrice(price); p.setValidityDays(validityDays);
+        RechargePlan saved = rechargePlanRepository.save(p);
+        return new OperatorDtos.PlanResponse(saved.getId(), saved.getOperator().getId(),
+                saved.getOperator().getName(), saved.getPlanName(),
+                saved.getPrice(), saved.getValidityDays(), saved.getDescription());
+    }
+
+    @Caching(evict = {
+        @CacheEvict(value = "operators", allEntries = true),
+        @CacheEvict(value = "operatorPlans", key = "#id"),
+        @CacheEvict(value = "operatorPlans", allEntries = true)
+    })
+    public String deactivateOperator(Long id) {
+        log.info("Deactivating operator: {} — evicting all caches", id);
+        Operator op = operatorRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Operator not found with id: " + id));
+        op.setActive(false);
+        operatorRepository.save(op);
+        return "Operator deactivated successfully";
+    }
+    
+    @CacheEvict(value = "operators", allEntries = true)
+    public OperatorDtos.OperatorResponse updateOperator(Long id, String name, String code) {
+        Operator op = operatorRepository.findById(id)
+            .orElseThrow(() -> new RuntimeException("Operator not found with id: " + id));
+        op.setName(name);
+        op.setCode(code);
+        Operator saved = operatorRepository.save(op);
+        log.info("Operator updated id: {}", saved.getId());
+        return new OperatorDtos.OperatorResponse(saved.getId(), saved.getName(), saved.getCode(), saved.isActive());
+    }
+
+    @CacheEvict(value = "operators", allEntries = true)
+    public String deleteOperator(Long id) {
+        Operator op = operatorRepository.findById(id)
+            .orElseThrow(() -> new RuntimeException("Operator not found with id: " + id));
+        operatorRepository.delete(op);
+        log.info("Operator deleted id: {}", id);
+        return "Operator deleted successfully";
+    }
+}

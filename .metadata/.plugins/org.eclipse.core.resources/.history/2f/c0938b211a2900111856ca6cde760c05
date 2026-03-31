@@ -1,0 +1,87 @@
+package com.lpu.operator_service.controller;
+
+import com.lpu.operator_service.dto.OperatorDtos;
+import com.lpu.operator_service.service.OperatorService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.*;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.web.bind.annotation.*;
+import java.util.List;
+
+@RestController
+@RequestMapping("/api/operators")
+@RequiredArgsConstructor
+@Tag(name = "Operators", description = "Operator & Plan Management. Write operations require ADMIN JWT.")
+public class OperatorController {
+	private final OperatorService operatorService;
+
+	@GetMapping
+	@Operation(summary = "Get all active operators — PUBLIC")
+	public ResponseEntity<OperatorDtos.ApiResponse<List<OperatorDtos.OperatorResponse>>> getAll() {
+		return ResponseEntity.ok(OperatorDtos.ApiResponse.success("Fetched", operatorService.getAllOperators()));
+	}
+
+	@GetMapping("/{id}/plans")
+	@Operation(summary = "Get plans by operator — PUBLIC")
+	public ResponseEntity<OperatorDtos.ApiResponse<List<OperatorDtos.PlanResponse>>> getPlans(@PathVariable Long id) {
+		return ResponseEntity.ok(OperatorDtos.ApiResponse.success("Fetched", operatorService.getPlansByOperator(id)));
+	}
+
+	@GetMapping("/plans/{planId}")
+	@Operation(summary = "Get single plan — PUBLIC")
+	public ResponseEntity<OperatorDtos.ApiResponse<OperatorDtos.PlanResponse>> getPlan(@PathVariable Long planId) {
+		return ResponseEntity.ok(OperatorDtos.ApiResponse.success("Fetched", operatorService.getPlanById(planId)));
+	}
+
+	@PostMapping("/add")
+	@PreAuthorize("hasRole('ADMIN')")
+	@Operation(summary = "Add operator — ADMIN only")
+	public ResponseEntity<OperatorDtos.ApiResponse<OperatorDtos.OperatorResponse>> add(@RequestParam String name,
+			@RequestParam String code) {
+		return ResponseEntity.status(HttpStatus.CREATED)
+				.body(OperatorDtos.ApiResponse.success("Operator added", operatorService.addOperator(name, code)));
+	}
+
+	@PostMapping("/{id}/plans/add")
+	@PreAuthorize("hasRole('ADMIN')")
+	@Operation(summary = "Add plan — ADMIN only")
+	public ResponseEntity<OperatorDtos.ApiResponse<OperatorDtos.PlanResponse>> addPlan(@PathVariable Long id,
+			@RequestParam String planName, @RequestParam Double price, @RequestParam Integer validityDays,
+			@RequestParam String description) {
+		return ResponseEntity.status(HttpStatus.CREATED).body(OperatorDtos.ApiResponse.success("Plan added",
+				operatorService.addPlan(id, planName, price, validityDays, description)));
+	}
+
+	@PutMapping("/plans/{planId}/update")
+	@PreAuthorize("hasRole('ADMIN')")
+	@Operation(summary = "Update plan — ADMIN only")
+	public ResponseEntity<OperatorDtos.ApiResponse<OperatorDtos.PlanResponse>> update(@PathVariable Long planId,
+			@RequestParam Double price, @RequestParam Integer validityDays) {
+		return ResponseEntity.ok(OperatorDtos.ApiResponse.success("Plan updated",
+				operatorService.updatePlan(planId, price, validityDays)));
+	}
+
+	@DeleteMapping("/{id}/deactivate")
+	@PreAuthorize("hasRole('ADMIN')")
+	@Operation(summary = "Deactivate operator — ADMIN only")
+	public ResponseEntity<OperatorDtos.ApiResponse<String>> deactivate(@PathVariable Long id) {
+		return ResponseEntity.ok(OperatorDtos.ApiResponse.success(operatorService.deactivateOperator(id), null));
+	}
+	
+	@PutMapping("/{id}/update")
+	@PreAuthorize("hasRole('ADMIN')")
+	@Operation(summary = "Update operator name/code — ADMIN only")
+	public ResponseEntity<OperatorDtos.ApiResponse<OperatorDtos.OperatorResponse>> updateOperator(
+	        @PathVariable Long id, @RequestParam String name, @RequestParam String code) {
+	    return ResponseEntity.ok(OperatorDtos.ApiResponse.success("Operator updated", operatorService.updateOperator(id, name, code)));
+	}
+
+	@DeleteMapping("/{id}/delete")
+	@PreAuthorize("hasRole('ADMIN')")
+	@Operation(summary = "Permanently delete operator — ADMIN only")
+	public ResponseEntity<OperatorDtos.ApiResponse<String>> deleteOperator(@PathVariable Long id) {
+	    return ResponseEntity.ok(OperatorDtos.ApiResponse.success(operatorService.deleteOperator(id), null));
+	}
+}

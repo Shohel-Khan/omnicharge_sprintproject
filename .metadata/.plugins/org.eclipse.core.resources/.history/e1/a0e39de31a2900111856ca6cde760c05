@@ -1,0 +1,74 @@
+package com.lpu.user_service.controller;
+
+import com.lpu.user_service.dto.ApiResponse;
+import com.lpu.user_service.dto.AuthDtos;
+import com.lpu.user_service.security.JwtUtil;
+import com.lpu.user_service.service.UserService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+@RestController
+@RequestMapping("/api/auth")
+@RequiredArgsConstructor
+@Tag(name = "Auth", description = "Register, Login, Profile, Password endpoints")
+public class AuthController {
+
+    private final UserService userService;
+    private final JwtUtil jwtUtil;  // ← inject directly for token parsing
+
+    @PostMapping("/register")
+    @Operation(summary = "Register a new user — PUBLIC")
+    public ResponseEntity<ApiResponse<AuthDtos.AuthResponse>> register(@RequestBody AuthDtos.RegisterRequest req) {
+        return ResponseEntity.ok(ApiResponse.success("Registered successfully", userService.register(req)));
+    }
+
+    @PostMapping("/register-first-admin")
+    @Operation(summary = "Create FIRST admin — PUBLIC but only works once (if no admin exists)")
+    public ResponseEntity<ApiResponse<AuthDtos.AuthResponse>> registerFirstAdmin(@RequestBody AuthDtos.RegisterRequest req) {
+        return ResponseEntity.ok(ApiResponse.success("Admin registered", userService.registerFirstAdmin(req)));
+    }
+
+    @PostMapping("/register-admin")
+    @Operation(summary = "Register admin — requires existing ADMIN JWT")
+    public ResponseEntity<ApiResponse<AuthDtos.AuthResponse>> registerAdmin(@RequestBody AuthDtos.RegisterRequest req) {
+        return ResponseEntity.ok(ApiResponse.success("Admin registered successfully", userService.registerAdmin(req)));
+    }
+
+    @PostMapping("/login")
+    @Operation(summary = "Login — PUBLIC")
+    public ResponseEntity<ApiResponse<AuthDtos.AuthResponse>> login(@RequestBody AuthDtos.LoginRequest req) {
+        return ResponseEntity.ok(ApiResponse.success("Login successful", userService.login(req)));
+    }
+
+    @GetMapping("/profile")
+    @Operation(summary = "Get own profile — requires JWT")
+    public ResponseEntity<ApiResponse<AuthDtos.UserProfileResponse>> profile(
+            @RequestHeader("Authorization") String authHeader) {
+        String token = authHeader.replace("Bearer ", "");
+        return ResponseEntity.ok(ApiResponse.success("Profile fetched", userService.getProfileFromToken(token)));
+    }
+
+    @PostMapping("/forgot-password")
+    @Operation(summary = "Forgot password — verifies email exists, returns reset token")
+    public ResponseEntity<ApiResponse<String>> forgotPassword(@RequestBody AuthDtos.ForgotPasswordRequest req) {
+        return ResponseEntity.ok(ApiResponse.success("Reset token generated", userService.forgotPassword(req)));
+    }
+
+    @PostMapping("/reset-password")
+    @Operation(summary = "Reset password — provide email + new password + confirm password")
+    public ResponseEntity<ApiResponse<String>> resetPassword(@RequestBody AuthDtos.ResetPasswordRequest req) {
+        return ResponseEntity.ok(ApiResponse.success("Done", userService.resetPassword(req)));
+    }
+
+    @PutMapping("/update-password")
+    @Operation(summary = "Update password — requires JWT + current password")
+    public ResponseEntity<ApiResponse<String>> updatePassword(
+            @RequestHeader("Authorization") String authHeader,
+            @RequestBody AuthDtos.UpdatePasswordRequest req) {
+        String email = jwtUtil.extractUsername(authHeader.substring(7));
+        return ResponseEntity.ok(ApiResponse.success("Done", userService.updatePassword(email, req)));
+    }
+}

@@ -1,0 +1,63 @@
+package com.lpu.notification_service;
+import com.lpu.notification_service.dto.NotificationDtos;
+import com.lpu.notification_service.entity.Notification;
+import com.lpu.notification_service.repository.NotificationRepository;
+import com.lpu.notification_service.service.NotificationService;
+import org.junit.jupiter.api.*; import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.*; import org.mockito.junit.jupiter.MockitoExtension; import org.mockito.junit.jupiter.MockitoSettings; import org.mockito.quality.Strictness;
+import java.time.LocalDateTime; import java.util.*;
+import static org.junit.jupiter.api.Assertions.*; import static org.mockito.ArgumentMatchers.any; import static org.mockito.Mockito.*;
+@ExtendWith(MockitoExtension.class) @MockitoSettings(strictness = Strictness.LENIENT)
+public class NotificationServiceTest {
+    @Mock private NotificationRepository notificationRepository;
+    @InjectMocks private NotificationService notificationService;
+    private Notification testN;
+    @BeforeEach void setUp() {
+        testN = new Notification(); testN.setId(1L); testN.setUserId(1L);
+        testN.setMobileNumber("9876543210"); testN.setMessage("Recharge Rs.199 successful");
+        testN.setType(Notification.NotificationType.SMS); testN.setStatus(Notification.NotificationStatus.SENT);
+        testN.setSentAt(LocalDateTime.now());
+    }
+    @Test void testSendNotification_success() {
+        NotificationDtos.NotificationRequest req = new NotificationDtos.NotificationRequest();
+        req.setUserId(1L); req.setMobileNumber("9876543210"); req.setMessage("Recharge Rs.199 successful"); req.setType("SMS");
+        when(notificationRepository.save(any())).thenReturn(testN);
+        NotificationDtos.NotificationResponse r = notificationService.sendNotification(req);
+        assertNotNull(r); assertEquals("SENT", r.getStatus()); assertEquals("SMS", r.getType());
+    }
+    @Test void testSendNotification_invalidTypeFallsBackToSMS() {
+        NotificationDtos.NotificationRequest req = new NotificationDtos.NotificationRequest();
+        req.setUserId(1L); req.setMobileNumber("9876543210"); req.setMessage("test"); req.setType("UNKNOWN");
+        when(notificationRepository.save(any())).thenReturn(testN);
+        NotificationDtos.NotificationResponse r = notificationService.sendNotification(req);
+        assertNotNull(r); assertEquals("SENT", r.getStatus());
+    }
+    @Test void testGetByUser_returnsList() {
+        when(notificationRepository.findByUserIdOrderBySentAtDesc(1L)).thenReturn(List.of(testN));
+        List<NotificationDtos.NotificationResponse> r = notificationService.getByUser(1L);
+        assertEquals(1, r.size()); assertEquals("9876543210", r.get(0).getMobileNumber());
+    }
+    @Test void testGetByUser_emptyList() {
+        when(notificationRepository.findByUserIdOrderBySentAtDesc(99L)).thenReturn(List.of());
+        assertEquals(0, notificationService.getByUser(99L).size());
+    }
+    @Test void testGetByMobile_returnsList() {
+        when(notificationRepository.findByMobileNumberOrderBySentAtDesc("9876543210")).thenReturn(List.of(testN));
+        List<NotificationDtos.NotificationResponse> r = notificationService.getByMobile("9876543210");
+        assertEquals(1, r.size()); assertEquals("SMS", r.get(0).getType());
+    }
+    @Test void testGetByMobile_emptyList() {
+        when(notificationRepository.findByMobileNumberOrderBySentAtDesc("0000000000")).thenReturn(List.of());
+        assertEquals(0, notificationService.getByMobile("0000000000").size());
+    }
+    @Test void testSendNotification_differentUser() {
+        NotificationDtos.NotificationRequest req = new NotificationDtos.NotificationRequest();
+        req.setUserId(2L); req.setMobileNumber("9111111111"); req.setMessage("Airtel Rs.299 successful"); req.setType("EMAIL");
+        Notification n2 = new Notification(); n2.setId(2L); n2.setUserId(2L); n2.setMobileNumber("9111111111");
+        n2.setMessage("Airtel Rs.299 successful"); n2.setType(Notification.NotificationType.EMAIL);
+        n2.setStatus(Notification.NotificationStatus.SENT); n2.setSentAt(LocalDateTime.now());
+        when(notificationRepository.save(any())).thenReturn(n2);
+        NotificationDtos.NotificationResponse r = notificationService.sendNotification(req);
+        assertEquals("9111111111", r.getMobileNumber()); assertEquals("EMAIL", r.getType());
+    }
+}

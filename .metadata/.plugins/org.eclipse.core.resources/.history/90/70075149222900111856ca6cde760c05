@@ -1,0 +1,5 @@
+package com.lpu.payment_service.config;
+
+public class RabbitMQConfig {
+
+}

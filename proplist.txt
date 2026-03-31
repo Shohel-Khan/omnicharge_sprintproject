@@ -1,0 +1,8 @@
+C:\Users\eswar\Documents\omnicharge\api-gateway\src\main\resources\application.properties
+C:\Users\eswar\Documents\omnicharge\config-server\src\main\resources\application.properties
+C:\Users\eswar\Documents\omnicharge\discovery-server\src\main\resources\application.properties
+C:\Users\eswar\Documents\omnicharge\notification-service\src\main\resources\application.properties
+C:\Users\eswar\Documents\omnicharge\operator-service\src\main\resources\application.properties
+C:\Users\eswar\Documents\omnicharge\payment-service\src\main\resources\application.properties
+C:\Users\eswar\Documents\omnicharge\recharge-service\src\main\resources\application.properties
+C:\Users\eswar\Documents\omnicharge\user-service\src\main\resources\application.properties

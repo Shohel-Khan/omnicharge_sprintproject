@@ -1,0 +1,62 @@
+package com.lpu.user_service.controller;
+
+import com.lpu.user_service.dto.ApiResponse;
+import com.lpu.user_service.dto.AuthDtos;
+import com.lpu.user_service.service.UserService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+@RestController
+@RequestMapping("/api/auth")
+@RequiredArgsConstructor
+@Tag(name = "Auth", description = "Register, Login, Profile endpoints")
+public class AuthController {
+
+    private final UserService userService;
+
+    @PostMapping("/register")
+    @Operation(summary = "Register a new user — PUBLIC")
+    public ResponseEntity<ApiResponse<AuthDtos.AuthResponse>> register(
+            @RequestBody AuthDtos.RegisterRequest req) {
+        return ResponseEntity.ok(ApiResponse.success("Registered successfully", userService.register(req)));
+    }
+
+    /**
+     * BOOTSTRAP endpoint — creates the FIRST admin only.
+     * If any admin already exists, this returns 400.
+     * No JWT required so you can create the very first admin.
+     * After first admin is created, use /register-admin (which requires ADMIN JWT).
+     */
+    @PostMapping("/register-first-admin")
+    @Operation(summary = "Create FIRST admin — PUBLIC but only works once (if no admin exists)")
+    public ResponseEntity<ApiResponse<AuthDtos.AuthResponse>> registerFirstAdmin(
+            @RequestBody AuthDtos.RegisterRequest req) {
+        return ResponseEntity.ok(ApiResponse.success("Admin registered", userService.registerFirstAdmin(req)));
+    }
+
+    @PostMapping("/register-admin")
+    @Operation(summary = "Register admin — requires existing ADMIN JWT")
+    public ResponseEntity<ApiResponse<AuthDtos.AuthResponse>> registerAdmin(
+            @RequestBody AuthDtos.RegisterRequest req) {
+        return ResponseEntity.ok(ApiResponse.success("Admin registered successfully", userService.registerAdmin(req)));
+    }
+
+    @PostMapping("/login")
+    @Operation(summary = "Login — PUBLIC")
+    public ResponseEntity<ApiResponse<AuthDtos.AuthResponse>> login(
+            @RequestBody AuthDtos.LoginRequest req) {
+        return ResponseEntity.ok(ApiResponse.success("Login successful", userService.login(req)));
+    }
+
+    @GetMapping("/profile")
+    @Operation(summary = "Get own profile — requires JWT")
+    public ResponseEntity<ApiResponse<AuthDtos.UserProfileResponse>> profile(
+            @RequestHeader("Authorization") String authHeader) {
+        String token = authHeader.replace("Bearer ", "");
+        // extract email from token via service
+        return ResponseEntity.ok(ApiResponse.success("Profile fetched", userService.getProfileFromToken(token)));
+    }
+}

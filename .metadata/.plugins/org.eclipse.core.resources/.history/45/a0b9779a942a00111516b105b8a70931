@@ -1,0 +1,34 @@
+spring.application.name=operator-service
+spring.config.import=optional:configserver:http://config-server:8888
+server.port=8082
+
+spring.datasource.url=jdbc:postgresql://postgres:5432/operatordb
+spring.datasource.username=postgres
+spring.datasource.password=postgres
+spring.datasource.driver-class-name=org.postgresql.Driver
+spring.jpa.hibernate.ddl-auto=update
+spring.jpa.show-sql=true
+spring.jpa.properties.hibernate.dialect=org.hibernate.dialect.PostgreSQLDialect
+
+jwt.secret=omnicharge-secret-key-2024-lpu-project-very-long-secure
+
+eureka.client.service-url.defaultZone=http://discovery-server:8761/eureka/
+eureka.instance.prefer-ip-address=true
+
+management.endpoints.web.exposure.include=*
+management.endpoint.health.show-details=always
+
+springdoc.api-docs.path=/v3/api-docs
+springdoc.swagger-ui.path=/swagger-ui.html
+
+logging.level.com.lpu=DEBUG
+logging.pattern.console=%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n
+
+# Redis cache
+spring.cache.type=redis
+spring.data.redis.host=redis
+spring.data.redis.port=6379
+
+# Zipkin tracing
+management.tracing.sampling.probability=1.0
+management.zipkin.tracing.endpoint=http://zipkin:9411/api/v2/spans

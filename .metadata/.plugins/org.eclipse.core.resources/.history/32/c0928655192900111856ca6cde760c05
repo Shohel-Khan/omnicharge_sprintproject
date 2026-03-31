@@ -1,0 +1,11 @@
+package com.lpu.notification_service.exception;
+import com.lpu.notification_service.dto.NotificationDtos;
+import org.springframework.http.*; import org.springframework.web.bind.annotation.*;
+@RestControllerAdvice public class GlobalExceptionHandler {
+    @ExceptionHandler(RuntimeException.class)
+    public ResponseEntity<NotificationDtos.ApiResponse<String>> handleRuntime(RuntimeException ex) {
+        return ResponseEntity.badRequest().body(NotificationDtos.ApiResponse.error(ex.getMessage())); }
+    @ExceptionHandler(Exception.class)
+    public ResponseEntity<NotificationDtos.ApiResponse<String>> handleGeneral(Exception ex) {
+        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(NotificationDtos.ApiResponse.error("Error: " + ex.getMessage())); }
+}

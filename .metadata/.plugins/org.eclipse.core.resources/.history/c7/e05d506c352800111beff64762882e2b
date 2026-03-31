@@ -1,0 +1,49 @@
+package com.lpu.user_service.controller;
+
+import com.lpu.user_service.dto.ApiResponse;
+import com.lpu.user_service.dto.AuthDtos;
+import com.lpu.user_service.service.UserService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.*;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.web.bind.annotation.*;
+
+@RestController
+@RequestMapping("/api/auth")
+@RequiredArgsConstructor
+@Tag(name = "Auth", description = "Register, Login and Profile APIs")
+public class AuthController {
+	private final UserService userService;
+
+	@PostMapping("/register")
+	@Operation(summary = "Register new user (ROLE_USER)")
+	public ResponseEntity<ApiResponse<AuthDtos.AuthResponse>> register(
+			@Valid @RequestBody AuthDtos.RegisterRequest req) {
+		return ResponseEntity.status(HttpStatus.CREATED)
+				.body(ApiResponse.success("Registered", userService.register(req)));
+	}
+
+	@PostMapping("/register-admin")
+	@Operation(summary = "Register admin — requires existing ADMIN JWT")
+	public ResponseEntity<ApiResponse<AuthDtos.AuthResponse>> registerAdmin(
+			@Valid @RequestBody AuthDtos.RegisterRequest req) {
+		return ResponseEntity.status(HttpStatus.CREATED)
+				.body(ApiResponse.success("Admin registered", userService.registerAdmin(req)));
+	}
+
+	@PostMapping("/login")
+	@Operation(summary = "Login — returns JWT token")
+	public ResponseEntity<ApiResponse<AuthDtos.AuthResponse>> login(@Valid @RequestBody AuthDtos.LoginRequest req) {
+		return ResponseEntity.ok(ApiResponse.success("Login successful", userService.login(req)));
+	}
+
+	@GetMapping("/profile")
+	@Operation(summary = "Get logged-in user profile")
+	public ResponseEntity<ApiResponse<AuthDtos.UserProfileResponse>> profile(@AuthenticationPrincipal UserDetails ud) {
+		return ResponseEntity.ok(ApiResponse.success("Profile fetched", userService.getProfile(ud.getUsername())));
+	}
+}

@@ -1,0 +1,34 @@
+spring.application.name=notification-service
+spring.config.import=optional:configserver:http://config-server:8888
+server.port=8084
+
+spring.datasource.url=jdbc:postgresql://postgres:5432/notificationdb
+spring.datasource.username=postgres
+spring.datasource.password=postgres
+spring.datasource.driver-class-name=org.postgresql.Driver
+spring.jpa.hibernate.ddl-auto=update
+spring.jpa.show-sql=true
+spring.jpa.properties.hibernate.dialect=org.hibernate.dialect.PostgreSQLDialect
+
+# RabbitMQ via Docker service name "rabbitmq"
+spring.rabbitmq.host=rabbitmq
+spring.rabbitmq.port=5672
+spring.rabbitmq.username=guest
+spring.rabbitmq.password=guest
+
+eureka.client.service-url.defaultZone=http://discovery-server:8761/eureka/
+eureka.instance.prefer-ip-address=true
+
+management.endpoints.web.exposure.include=*
+management.endpoint.health.show-details=always
+
+springdoc.api-docs.path=/v3/api-docs
+springdoc.swagger-ui.path=/swagger-ui.html
+
+logging.level.com.lpu=DEBUG
+logging.pattern.console=%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n
+
+# Zipkin tracing
+management.tracing.sampling.probability=1.0
+management.zipkin.tracing.endpoint=http://zipkin:9411/api/v2/spans
+spring.application.name=recharge-service

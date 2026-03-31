@@ -1,0 +1,424 @@
+package com.lpu.user_service;
+
+import com.lpu.user_service.dto.AuthDtos;
+import com.lpu.user_service.entity.User;
+import com.lpu.user_service.repository.UserRepository;
+import com.lpu.user_service.security.JwtUtil;
+import com.lpu.user_service.security.UserDetailsServiceImpl;
+import com.lpu.user_service.service.UserService;
+import org.junit.jupiter.api.*;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.*;
+import org.mockito.junit.jupiter.MockitoExtension;
+import org.mockito.junit.jupiter.MockitoSettings;
+import org.mockito.quality.Strictness;
+import org.springframework.security.authentication.*;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.security.crypto.password.PasswordEncoder;
+
+import java.time.LocalDateTime;
+import java.util.*;
+
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.*;
+import static org.mockito.Mockito.*;
+
+/**
+ * ============================================================
+ * UserServiceTest — Pure unit tests for UserService
+ * ============================================================
+ *
+ * WHAT IS BEING TESTED?
+ *   The business logic inside UserService.java — registration,
+ *   login, profile retrieval, admin registration, and password
+ *   reset — without needing a real database, real JWT signing,
+ *   or Spring context to start up.
+ *
+ * WHY @ExtendWith(MockitoExtension.class)?
+ *   Tells JUnit 5 to activate Mockito's annotation processor.
+ *   Without it, @Mock fields stay null → NullPointerException on
+ *   every test. This replaces the old MockitoAnnotations.openMocks()
+ *   pattern and is the modern standard for Spring Boot 3.x projects.
+ *
+ * WHY @MockitoSettings(strictness = LENIENT)?
+ *   Mockito's default STRICT_STUBS mode throws an error when you
+ *   configure a stub (when(...).thenReturn(...)) that is never
+ *   actually called in that test. LENIENT disables that check —
+ *   useful because setUp() configures mocks shared across tests,
+ *   and not every stub is used in every test.
+ *
+ * WHY IS THE mockito-extensions FILE NEEDED?
+ *   Java 17+ enforces strong encapsulation. Spring Security classes
+ *   like UserDetailsServiceImpl are Spring-managed beans and JwtUtil
+ *   reads @Value fields. Mockito's default subclass-based mocking
+ *   cannot proxy these reliably on Java 17.
+ *   The file  src/test/resources/mockito-extensions/org.mockito.plugins.MockMaker
+ *   containing "mock-maker-inline" tells Mockito to use byte-buddy's
+ *   inline instrumentation agent, which CAN mock any class including
+ *   final classes and classes with @Value fields.
+ *
+ *   ⚠️  CRITICAL PATH: The file MUST be at
+ *       src/test/resources/mockito-extensions/...
+ *       NOT at src/test/java/resources/... (Maven ignores that path
+ *       for resources — only src/test/resources is on the test
+ *       classpath).
+ */
+@ExtendWith(MockitoExtension.class)
+@MockitoSettings(strictness = Strictness.LENIENT)
+public class UserServiceTest {
+
+    // ── Mocks ────────────────────────────────────────────────────────────────
+    // @Mock creates a "fake" version of the class. No real database, no real
+    // HTTP calls. The fake returns null/false/0 by default until you configure
+    // it with when().thenReturn().
+
+    @Mock
+    private UserRepository userRepository;
+
+    @Mock
+    private PasswordEncoder passwordEncoder;
+
+    @Mock
+    private JwtUtil jwtUtil;
+
+    /*
+     * !! CRITICAL FIX (field naming) !!
+     *
+     * The old broken test had:   @Mock private AuthenticationManager authManager;
+     * UserService declares:      private final AuthenticationManager authenticationManager;
+     *
+     * @InjectMocks uses constructor injection. It matches @Mock fields to
+     * constructor parameter names. "authManager" ≠ "authenticationManager"
+     * → Mockito couldn't inject it → the field in UserService stayed null
+     * → NullPointerException on every test that called login().
+     *
+     * FIX: name the @Mock field EXACTLY as the constructor parameter is named.
+     */
+    @Mock
+    private AuthenticationManager authenticationManager;
+
+    @Mock
+    private UserDetailsServiceImpl userDetailsService;
+
+    // ── System Under Test ────────────────────────────────────────────────────
+    // @InjectMocks creates a real UserService instance and injects all @Mock
+    // fields above via constructor injection. This lets us test the REAL
+    // business logic while all dependencies are fakes we control.
+    @InjectMocks
+    private UserService userService;
+
+    // Shared test fixture — built once before each test in setUp()
+    private User testUser;
+
+    // ── Setup ────────────────────────────────────────────────────────────────
+    @BeforeEach
+    void setUp() {
+        testUser = new User();
+        testUser.setId(1L);
+        testUser.setEmail("test@gmail.com");
+        testUser.setFullName("Test User");
+        testUser.setPassword("encoded_password");
+        testUser.setMobileNumber("9876543210");
+        testUser.setRole(User.Role.ROLE_USER);
+        testUser.setEnabled(true);
+        testUser.setCreatedAt(LocalDateTime.now());
+    }
+
+    // ── Helper ───────────────────────────────────────────────────────────────
+    /**
+     * Builds a Spring Security UserDetails object — the type that
+     * loadUserByUsername() returns and jwtUtil.generateToken() consumes.
+     */
+    private UserDetails mockUserDetails(String email, String role) {
+        return new org.springframework.security.core.userdetails.User(
+                email,
+                "encoded_password",
+                List.of(new SimpleGrantedAuthority(role))
+        );
+    }
+
+    // ═════════════════════════════════════════════════════════════════════════
+    // REGISTER TESTS
+    // ═════════════════════════════════════════════════════════════════════════
+
+    /**
+     * HAPPY PATH: New user, unique email + mobile → should register successfully
+     * and return a JWT token with correct role and email.
+     *
+     * Flow tested:
+     *   register() → existsByEmail(false) → existsByMobile(false)
+     *   → passwordEncoder.encode() → save() → loadUserByUsername()
+     *   → jwtUtil.generateToken() → return AuthResponse
+     */
+    @Test
+    @DisplayName("register: success — new email & mobile returns JWT token")
+    void testRegister_success() {
+        // ARRANGE
+        AuthDtos.RegisterRequest req = new AuthDtos.RegisterRequest();
+        req.setFullName("Test User");
+        req.setEmail("test@gmail.com");
+        req.setPassword("pass123");
+        req.setMobileNumber("9876543210");
+
+        when(userRepository.existsByEmail("test@gmail.com")).thenReturn(false);
+        when(userRepository.existsByMobileNumber("9876543210")).thenReturn(false);
+        when(passwordEncoder.encode("pass123")).thenReturn("encoded_password");
+        when(userRepository.save(any(User.class))).thenReturn(testUser);
+        when(userDetailsService.loadUserByUsername("test@gmail.com"))
+                .thenReturn(mockUserDetails("test@gmail.com", "ROLE_USER"));
+        when(jwtUtil.generateToken(any(UserDetails.class))).thenReturn("token-abc");
+
+        // ACT
+        AuthDtos.AuthResponse response = userService.register(req);
+
+        // ASSERT
+        assertNotNull(response, "Response must not be null");
+        assertEquals("token-abc", response.getToken(), "Token must match stubbed value");
+        assertEquals("ROLE_USER", response.getRole(), "Role must be ROLE_USER");
+        assertEquals("test@gmail.com", response.getEmail(), "Email must match");
+
+        // Verify side-effects: password was encoded and user was saved
+        verify(passwordEncoder).encode("pass123");
+        verify(userRepository).save(any(User.class));
+    }
+
+    /**
+     * DUPLICATE EMAIL: Should throw RuntimeException immediately.
+     * Repository.save() must NOT be called — no point saving a duplicate.
+     */
+    @Test
+    @DisplayName("register: duplicate email → RuntimeException, save() never called")
+    void testRegister_duplicateEmail_throws() {
+        AuthDtos.RegisterRequest req = new AuthDtos.RegisterRequest();
+        req.setEmail("test@gmail.com");
+        req.setMobileNumber("9876543210");
+
+        when(userRepository.existsByEmail("test@gmail.com")).thenReturn(true);
+
+        assertThrows(RuntimeException.class,
+                () -> userService.register(req),
+                "Expected RuntimeException for duplicate email");
+
+        verify(userRepository, never()).save(any());
+    }
+
+    /**
+     * DUPLICATE MOBILE: Email is unique but mobile already registered.
+     * Should throw RuntimeException; save() must NOT be called.
+     */
+    @Test
+    @DisplayName("register: duplicate mobile → RuntimeException, save() never called")
+    void testRegister_duplicateMobile_throws() {
+        AuthDtos.RegisterRequest req = new AuthDtos.RegisterRequest();
+        req.setEmail("new@gmail.com");
+        req.setMobileNumber("9876543210");
+
+        when(userRepository.existsByEmail("new@gmail.com")).thenReturn(false);  // email ok
+        when(userRepository.existsByMobileNumber("9876543210")).thenReturn(true); // mobile taken
+
+        assertThrows(RuntimeException.class,
+                () -> userService.register(req),
+                "Expected RuntimeException for duplicate mobile");
+
+        verify(userRepository, never()).save(any());
+    }
+
+    // ═════════════════════════════════════════════════════════════════════════
+    // LOGIN TESTS
+    // ═════════════════════════════════════════════════════════════════════════
+
+    /**
+     * HAPPY PATH: Correct credentials → authenticationManager accepts →
+     * user found in DB → JWT generated and returned.
+     *
+     * Note: authenticationManager.authenticate() returns null in the mocked
+     * context (the mock doesn't do the real Spring Security authentication).
+     * In production it returns an Authentication object, but we only care
+     * that it DOESN'T throw BadCredentialsException here.
+     */
+    @Test
+    @DisplayName("login: valid credentials → returns AuthResponse with JWT")
+    void testLogin_success() {
+        AuthDtos.LoginRequest req = new AuthDtos.LoginRequest();
+        req.setEmail("test@gmail.com");
+        req.setPassword("pass123");
+
+        when(authenticationManager.authenticate(any(UsernamePasswordAuthenticationToken.class)))
+                .thenReturn(null); // null = success in mocked context
+        when(userRepository.findByEmail("test@gmail.com")).thenReturn(Optional.of(testUser));
+        when(userDetailsService.loadUserByUsername("test@gmail.com"))
+                .thenReturn(mockUserDetails("test@gmail.com", "ROLE_USER"));
+        when(jwtUtil.generateToken(any(UserDetails.class))).thenReturn("login-token");
+
+        AuthDtos.AuthResponse response = userService.login(req);
+
+        assertEquals("login-token", response.getToken());
+        assertEquals("test@gmail.com", response.getEmail());
+        verify(authenticationManager).authenticate(any(UsernamePasswordAuthenticationToken.class));
+    }
+
+    /**
+     * BAD CREDENTIALS: authManager throws BadCredentialsException →
+     * login() must propagate it (not swallow it).
+     */
+    @Test
+    @DisplayName("login: wrong password → BadCredentialsException propagates")
+    void testLogin_badCredentials_throws() {
+        AuthDtos.LoginRequest req = new AuthDtos.LoginRequest();
+        req.setEmail("test@gmail.com");
+        req.setPassword("wrongpassword");
+
+        when(authenticationManager.authenticate(any()))
+                .thenThrow(new BadCredentialsException("Bad credentials"));
+
+        assertThrows(BadCredentialsException.class,
+                () -> userService.login(req),
+                "BadCredentialsException must propagate to caller");
+    }
+
+    /**
+     * USER NOT FOUND POST-AUTH: authManager accepts the credentials but the
+     * user no longer exists in the DB (e.g., deleted between requests).
+     * login() must throw RuntimeException("User not found").
+     */
+    @Test
+    @DisplayName("login: auth passes but user not in DB → RuntimeException")
+    void testLogin_userNotFound_throws() {
+        AuthDtos.LoginRequest req = new AuthDtos.LoginRequest();
+        req.setEmail("gone@gmail.com");
+        req.setPassword("anypass");
+
+        when(authenticationManager.authenticate(any())).thenReturn(null);
+        when(userRepository.findByEmail("gone@gmail.com")).thenReturn(Optional.empty());
+
+        assertThrows(RuntimeException.class,
+                () -> userService.login(req),
+                "Expected RuntimeException when user not found after auth");
+    }
+
+    // ═════════════════════════════════════════════════════════════════════════
+    // PROFILE TESTS
+    // ═════════════════════════════════════════════════════════════════════════
+
+    /**
+     * HAPPY PATH: User exists → getProfile() returns complete UserProfileResponse.
+     */
+    @Test
+    @DisplayName("getProfile: existing user → returns complete profile")
+    void testGetProfile_success() {
+        when(userRepository.findByEmail("test@gmail.com")).thenReturn(Optional.of(testUser));
+
+        AuthDtos.UserProfileResponse profile = userService.getProfile("test@gmail.com");
+
+        assertNotNull(profile);
+        assertEquals("test@gmail.com", profile.getEmail());
+        assertEquals("Test User", profile.getFullName());
+        assertEquals("9876543210", profile.getMobileNumber());
+        assertEquals("ROLE_USER", profile.getRole());
+        assertNotNull(profile.getCreatedAt(), "createdAt must be populated");
+    }
+
+    /**
+     * NOT FOUND: User doesn't exist → must throw RuntimeException.
+     */
+    @Test
+    @DisplayName("getProfile: non-existent user → RuntimeException")
+    void testGetProfile_notFound_throws() {
+        when(userRepository.findByEmail(anyString())).thenReturn(Optional.empty());
+
+        assertThrows(RuntimeException.class,
+                () -> userService.getProfile("nobody@x.com"));
+    }
+
+    // ═════════════════════════════════════════════════════════════════════════
+    // ADMIN REGISTRATION TEST
+    // ═════════════════════════════════════════════════════════════════════════
+
+    /**
+     * HAPPY PATH: Admin registration sets ROLE_ADMIN and returns a valid token.
+     * Verifies that registerAdmin() sets the correct role (not ROLE_USER).
+     */
+    @Test
+    @DisplayName("registerAdmin: success → role is ROLE_ADMIN")
+    void testRegisterAdmin_success() {
+        AuthDtos.RegisterRequest req = new AuthDtos.RegisterRequest();
+        req.setFullName("Admin User");
+        req.setEmail("admin@lpu.com");
+        req.setPassword("admin123");
+        req.setMobileNumber("9000000001");
+
+        // Build a separate admin user object to return from save()
+        User adminUser = new User();
+        adminUser.setId(2L);
+        adminUser.setEmail("admin@lpu.com");
+        adminUser.setFullName("Admin User");
+        adminUser.setRole(User.Role.ROLE_ADMIN);
+        adminUser.setEnabled(true);
+        adminUser.setCreatedAt(LocalDateTime.now());
+
+        when(userRepository.existsByEmail("admin@lpu.com")).thenReturn(false);
+        when(userRepository.existsByMobileNumber("9000000001")).thenReturn(false);
+        when(passwordEncoder.encode("admin123")).thenReturn("encoded_admin");
+        when(userRepository.save(any(User.class))).thenReturn(adminUser);
+        when(userDetailsService.loadUserByUsername("admin@lpu.com"))
+                .thenReturn(mockUserDetails("admin@lpu.com", "ROLE_ADMIN"));
+        when(jwtUtil.generateToken(any(UserDetails.class))).thenReturn("admin-token");
+
+        AuthDtos.AuthResponse response = userService.registerAdmin(req);
+
+        assertEquals("ROLE_ADMIN", response.getRole(), "Registered admin must have ROLE_ADMIN");
+        assertEquals("admin-token", response.getToken());
+        assertEquals("admin@lpu.com", response.getEmail());
+    }
+
+    // ═════════════════════════════════════════════════════════════════════════
+    // RESET PASSWORD TESTS
+    // ═════════════════════════════════════════════════════════════════════════
+
+    /**
+     * HAPPY PATH: Passwords match → user found → password updated → success message.
+     * Verifies that userRepository.save() is called with the updated password.
+     */
+    @Test
+    @DisplayName("resetPassword: passwords match → saved and returns success message")
+    void testResetPassword_success() {
+        AuthDtos.ResetPasswordRequest req = new AuthDtos.ResetPasswordRequest();
+        req.setEmail("test@gmail.com");
+        req.setNewPassword("newPass123");
+        req.setConfirmPassword("newPass123");
+
+        when(userRepository.findByEmail("test@gmail.com")).thenReturn(Optional.of(testUser));
+        when(passwordEncoder.encode("newPass123")).thenReturn("encodedNewPass");
+        when(userRepository.save(any(User.class))).thenReturn(testUser);
+
+        String result = userService.resetPassword(req);
+
+        assertEquals("Password updated successfully", result,
+                "Must return exact success message");
+        verify(userRepository).save(any(User.class)); // save was called with updated password
+        verify(passwordEncoder).encode("newPass123");
+    }
+
+    /**
+     * PASSWORD MISMATCH: newPassword ≠ confirmPassword → throw immediately.
+     * The check happens BEFORE the DB lookup, so findByEmail should NOT be called.
+     */
+    @Test
+    @DisplayName("resetPassword: passwords don't match → RuntimeException before DB call")
+    void testResetPassword_mismatch_throws() {
+        AuthDtos.ResetPasswordRequest req = new AuthDtos.ResetPasswordRequest();
+        req.setEmail("test@gmail.com");
+        req.setNewPassword("abc123");
+        req.setConfirmPassword("xyz999"); // deliberately different
+
+        // The mismatch check in UserService.resetPassword() happens FIRST,
+        // before findByEmail(), so the repo should never be touched.
+        assertThrows(RuntimeException.class,
+                () -> userService.resetPassword(req),
+                "Mismatched passwords must throw RuntimeException");
+
+        verify(userRepository, never()).findByEmail(anyString());
+        verify(userRepository, never()).save(any());
+    }
+}

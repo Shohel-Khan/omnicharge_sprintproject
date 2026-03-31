@@ -1,0 +1,428 @@
+﻿mvn : WARNING: A restricted method in 
+java.lang.System has been called
+At line:1 char:1
++ mvn clean compile 2>&1 | Out-File -FilePath 
+notification_errors.txt - ...
++ ~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: ( 
+   WARNING: A rest...has been called:String)  
+   [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandEr 
+   ror
+ 
+WARNING: java.lang.System::load has been 
+called by 
+org.fusesource.jansi.internal.JansiLoader in 
+an unnamed module 
+(file:/C:/apache-maven/lib/jansi-2.4.1.jar)
+WARNING: Use 
+--enable-native-access=ALL-UNNAMED to avoid a 
+warning for callers in this module
+WARNING: Restricted methods will be blocked 
+in a future release unless native access is 
+enabled
+
+WARNING: A terminally deprecated method in 
+sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset 
+has been called by com.google.common.util.conc
+urrent.AbstractFuture$UnsafeAtomicHelper (file
+:/C:/apache-maven/lib/guava-33.2.1-jre.jar)
+WARNING: Please consider reporting this to 
+the maintainers of class com.google.common.uti
+l.concurrent.AbstractFuture$UnsafeAtomicHelper
+WARNING: sun.misc.Unsafe::objectFieldOffset 
+will be removed in a future release
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] --------------------< com.lpu:notification-service >--------------------
+[INFO] Building notification-service 0.0.1-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- clean:3.3.2:clean (default-clean) @ notification-service ---
+[INFO] Deleting C:\Users\eswar\Documents\omnicharge\notification-service\target
+[INFO] 
+[INFO] --- jacoco:0.8.11:prepare-agent (prepare-agent) @ notification-service ---
+[INFO] argLine set to -javaagent:C:\\Users\\eswar\\.m2\\repository\\org\\jacoco\\org.jacoco.agent\\0.8.11\\org.jacoco.agent-0.8.11-runtime.jar=destfile=C:\\Users\\eswar\\Documents\\omnicharge\\notification-service\\target\\jacoco.exec
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ notification-service ---
+[INFO] Copying 1 resource from src\main\resources to target\classes
+[INFO] Copying 0 resource from src\main\resources to target\classes
+[INFO] 
+[INFO] --- compiler:3.13.0:compile (default-compile) @ notification-service ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 14 source files with javac [debug parameters release 21] to target\classes
+[INFO] -------------------------------------------------------------
+[ERROR] COMPILATION ERROR : 
+[INFO] -------------------------------------------------------------
+[ERROR] /C:/Users/eswar/Documents/omnicharge/notification-service/src/main/java/com/lpu/notification_service/security/JwtAuthFilter.java:[9,51] package org.springframework.security.authentication does not exist
+[ERROR] /C:/Users/eswar/Documents/omnicharge/notification-service/src/main/java/com/lpu/notification_service/security/JwtAuthFilter.java:[10,51] package org.springframework.security.core.authority does not exist
+[ERROR] /C:/Users/eswar/Documents/omnicharge/notification-service/src/main/java/com/lpu/notification_service/security/JwtAuthFilter.java:[11,49] package org.springframework.security.core.context does not exist
+[ERROR] /C:/Users/eswar/Documents/omnicharge/notification-service/src/main/java/com/lpu/notification_service/security/JwtUtil.java:[4,32] package io.jsonwebtoken.security does not exist
+[ERROR] /C:/Users/eswar/Documents/omnicharge/notification-service/src/main/java/com/lpu/notification_service/security/JwtUtil.java:[38,13] cannot find symbol
+  symbol:   class Claims
+  location: class com.lpu.notification_service.security.JwtUtil
+[ERROR] /C:/Users/eswar/Documents/omnicharge/notification-service/src/main/java/com/lpu/notification_service/security/JwtUtil.java:[3,10] package io.jsonwebtoken does not exist
+[ERROR] /C:/Users/eswar/Documents/omnicharge/notification-service/src/main/java/com/lpu/notification_service/security/SecurityConfig.java:[6,67] package org.springframework.security.config.annotation.web.builders does not exist
+[ERROR] /C:/Users/eswar/Documents/omnicharge/notification-service/src/main/java/com/lpu/notification_service/security/SecurityConfig.java:[7,72] package org.springframework.security.config.annotation.web.configuration does not exist
+[ERROR] /C:/Users/eswar/Documents/omnicharge/notification-service/src/main/java/com/lpu/notification_service/security/SecurityConfig.java:[8,48] package org.springframework.security.config.http does not exist
+[ERROR] /C:/Users/eswar/Documents/omnicharge/notification-service/src/main/java/com/lpu/notification_service/security/SecurityConfig.java:[9,40] package org.springframework.security.web does not exist
+[ERROR] /C:/Users/eswar/Documents/omnicharge/notification-service/src/main/java/com/lpu/notification_service/security/SecurityConfig.java:[10,55] package org.springframework.security.web.authentication does not exist
+[ERROR] /C:/Users/eswar/Documents/omnicharge/notification-service/src/main/java/com/lpu/notification_service/security/SecurityConfig.java:[13,2] cannot find symbol
+  symbol: class EnableWebSecurity
+[ERROR] /C:/Users/eswar/Documents/omnicharge/notification-service/src/main/java/com/lpu/notification_service/security/SecurityConfig.java:[20,52] cannot find symbol
+  symbol:   class HttpSecurity
+  location: class com.lpu.notification_service.security.SecurityConfig
+[ERROR] /C:/Users/eswar/Documents/omnicharge/notification-service/src/main/java/com/lpu/notification_service/security/SecurityConfig.java:[20,12] cannot find symbol
+  symbol:   class SecurityFilterChain
+  location: class com.lpu.notification_service.security.SecurityConfig
+[ERROR] /C:/Users/eswar/Documents/omnicharge/notification-service/src/main/java/com/lpu/notification_service/service/NotificationService.java:[25,9] cannot find symbol
+  symbol:   variable log
+  location: class com.lpu.notification_service.service.NotificationService
+[ERROR] /C:/Users/eswar/Documents/omnicharge/notification-service/src/main/java/com/lpu/notification_service/service/NotificationService.java:[25,63] cannot find symbol
+  symbol:   method getMobileNumber()
+  location: variable req of type com.lpu.notification_service.dto.NotificationDtos.NotificationRequest
+[ERROR] /C:/Users/eswar/Documents/omnicharge/notification-service/src/main/java/com/lpu/notification_service/service/NotificationService.java:[28,24] cannot find symbol
+  symbol:   method getUserId()
+  location: variable req of type com.lpu.notification_service.dto.NotificationDtos.NotificationRequest
+[ERROR] /C:/Users/eswar/Documents/omnicharge/notification-service/src/main/java/com/lpu/notification_service/service/NotificationService.java:[29,30] cannot find symbol
+  symbol:   method getMobileNumber()
+  location: variable req of type com.lpu.notification_service.dto.NotificationDtos.NotificationRequest
+[ERROR] /C:/Users/eswar/Documents/omnicharge/notification-service/src/main/java/com/lpu/notification_service/service/NotificationService.java:[30,25] cannot find symbol
+  symbol:   method getMessage()
+  location: variable req of type com.lpu.notification_service.dto.NotificationDtos.NotificationRequest
+[ERROR] /C:/Users/eswar/Documents/omnicharge/notification-service/src/main/java/com/lpu/notification_service/service/NotificationService.java:[32,64] cannot find symbol
+  symbol:   method getType()
+  location: variable req of type com.lpu.notification_service.dto.NotificationDtos.NotificationRequest
+[ERROR] /C:/Users/eswar/Documents/omnicharge/notification-service/src/main/java/com/lpu/notification_service/service/NotificationService.java:[34,14] cannot find symbol
+  symbol:   method setType(com.lpu.notification_service.entity.Notification.NotificationType)
+  location: variable n of type com.lpu.notification_service.entity.Notification
+[ERROR] /C:/Users/eswar/Documents/omnicharge/notification-service/src/main/java/com/lpu/notification_service/service/NotificationService.java:[36,10] cannot find symbol
+  symbol:   method setStatus(com.lpu.notification_service.entity.Notification.NotificationStatus)
+  location: variable n of type com.lpu.notification_service.entity.Notification
+[ERROR] /C:/Users/eswar/Documents/omnicharge/notification-service/src/main/java/com/lpu/notification_service/service/NotificationService.java:[37,10] cannot find symbol
+  symbol:   method setReadStatus(boolean)
+  location: variable n of type com.lpu.notification_service.entity.Notification
+[ERROR] /C:/Users/eswar/Documents/omnicharge/notification-service/src/main/java/com/lpu/notification_service/service/NotificationService.java:[40,9] cannot find symbol
+  symbol:   variable log
+  location: class com.lpu.notification_service.service.NotificationService
+[ERROR] /C:/Users/eswar/Documents/omnicharge/notification-service/src/main/java/com/lpu/notification_service/service/NotificationService.java:[40,53] cannot find symbol
+  symbol:   method getId()
+  location: variable saved of type com.lpu.notification_service.entity.Notification
+[ERROR] /C:/Users/eswar/Documents/omnicharge/notification-service/src/main/java/com/lpu/notification_service/service/NotificationService.java:[97,10] cannot find symbol
+  symbol:   method setReadStatus(boolean)
+  location: variable n of type com.lpu.notification_service.entity.Notification
+[ERROR] /C:/Users/eswar/Documents/omnicharge/notification-service/src/main/java/com/lpu/notification_service/service/NotificationService.java:[106,9] cannot find symbol
+  symbol:   variable log
+  location: class com.lpu.notification_service.service.NotificationService
+[ERROR] /C:/Users/eswar/Documents/omnicharge/notification-service/src/main/java/com/lpu/notification_service/service/NotificationService.java:[113,9] cannot find symbol
+  symbol:   variable log
+  location: class com.lpu.notification_service.service.NotificationService
+[ERROR] /C:/Users/eswar/Documents/omnicharge/notification-service/src/main/java/com/lpu/notification_service/service/NotificationService.java:[136,61] cannot find symbol
+  symbol:   method getType()
+  location: variable n of type com.lpu.notification_service.entity.Notification
+[ERROR] /C:/Users/eswar/Documents/omnicharge/notification-service/src/main/java/com/lpu/notification_service/service/NotificationService.java:[138,46] cannot find symbol
+  symbol:   method getMobileNumber()
+  location: variable n of type com.lpu.notification_service.entity.Notification
+[ERROR] /C:/Users/eswar/Documents/omnicharge/notification-service/src/main/java/com/lpu/notification_service/service/NotificationService.java:[140,46] cannot find symbol
+  symbol:   method getStatus()
+  location: variable n of type com.lpu.notification_service.entity.Notification
+[ERROR] /C:/Users/eswar/Documents/omnicharge/notification-service/src/main/java/com/lpu/notification_service/service/NotificationService.java:[141,46] cannot find symbol
+  symbol:   method getMessage()
+  location: variable n of type com.lpu.notification_service.entity.Notification
+[ERROR] /C:/Users/eswar/Documents/omnicharge/notification-service/src/main/java/com/lpu/notification_service/service/NotificationService.java:[150,18] cannot find symbol
+  symbol:   method getSentAt()
+  location: variable n of type com.lpu.notification_service.entity.Notification
+[ERROR] /C:/Users/eswar/Documents/omnicharge/notification-service/src/main/java/com/lpu/notification_service/service/NotificationService.java:[150,42] cannot find symbol
+  symbol:   method getSentAt()
+  location: variable n of type com.lpu.notification_service.entity.Notification
+[ERROR] /C:/Users/eswar/Documents/omnicharge/notification-service/src/main/java/com/lpu/notification_service/service/NotificationService.java:[149,60] cannot find symbol
+  symbol:   method isReadStatus()
+  location: variable n of type com.lpu.notification_service.entity.Notification
+[ERROR] /C:/Users/eswar/Documents/omnicharge/notification-service/src/main/java/com/lpu/notification_service/service/NotificationService.java:[149,38] cannot find symbol
+  symbol:   method getStatus()
+  location: variable n of type com.lpu.notification_service.entity.Notification
+[ERROR] /C:/Users/eswar/Documents/omnicharge/notification-service/src/main/java/com/lpu/notification_service/service/NotificationService.java:[149,18] cannot find symbol
+  symbol:   method getType()
+  location: variable n of type com.lpu.notification_service.entity.Notification
+[ERROR] /C:/Users/eswar/Documents/omnicharge/notification-service/src/main/java/com/lpu/notification_service/service/NotificationService.java:[148,65] cannot find symbol
+  symbol:   method getMessage()
+  location: variable n of type com.lpu.notification_service.entity.Notification
+[ERROR] /C:/Users/eswar/Documents/omnicharge/notification-service/src/main/java/com/lpu/notification_service/service/NotificationService.java:[148,44] cannot find symbol
+  symbol:   method getMobileNumber()
+  location: variable n of type com.lpu.notification_service.entity.Notification
+[ERROR] /C:/Users/eswar/Documents/omnicharge/notification-service/src/main/java/com/lpu/notification_service/service/NotificationService.java:[148,29] cannot find symbol
+  symbol:   method getUserId()
+  location: variable n of type com.lpu.notification_service.entity.Notification
+[ERROR] /C:/Users/eswar/Documents/omnicharge/notification-service/src/main/java/com/lpu/notification_service/service/NotificationService.java:[148,18] cannot find symbol
+  symbol:   method getId()
+  location: variable n of type com.lpu.notification_service.entity.Notification
+[ERROR] /C:/Users/eswar/Documents/omnicharge/notification-service/src/main/java/com/lpu/notification_service/dto/NotificationDtos.java:[47,20] cannot infer type arguments for com.lpu.notification_service.dto.NotificationDtos.ApiResponse<>
+  reason: cannot infer type-variable(s) T
+    (actual and formal argument lists differ in length)
+[ERROR] /C:/Users/eswar/Documents/omnicharge/notification-service/src/main/java/com/lpu/notification_service/dto/NotificationDtos.java:[51,20] cannot infer type arguments for com.lpu.notification_service.dto.NotificationDtos.ApiResponse<>
+  reason: cannot infer type-variable(s) T
+    (actual and formal argument lists differ in length)
+[ERROR] /C:/Users/eswar/Documents/omnicharge/notification-service/src/main/java/com/lpu/notification_service/exception/GlobalExceptionHandler.java:[14,17] cannot find symbol
+  symbol:   variable log
+  location: class com.lpu.notification_service.exception.GlobalExceptionHandler
+[ERROR] /C:/Users/eswar/Documents/omnicharge/notification-service/src/main/java/com/lpu/notification_service/exception/GlobalExceptionHandler.java:[25,17] cannot find symbol
+  symbol:   variable log
+  location: class com.lpu.notification_service.exception.GlobalExceptionHandler
+[ERROR] /C:/Users/eswar/Documents/omnicharge/notification-service/src/main/java/com/lpu/notification_service/messaging/NotificationListener.java:[19,9] cannot find symbol
+  symbol:   variable log
+  location: class com.lpu.notification_service.messaging.NotificationListener
+[ERROR] /C:/Users/eswar/Documents/omnicharge/notification-service/src/main/java/com/lpu/notification_service/messaging/NotificationListener.java:[19,67] cannot find symbol
+  symbol:   method getMobileNumber()
+  location: variable event of type com.lpu.notification_service.messaging.NotificationEvent
+[ERROR] /C:/Users/eswar/Documents/omnicharge/notification-service/src/main/java/com/lpu/notification_service/messaging/NotificationListener.java:[22,32] cannot find symbol
+  symbol:   method getUserId()
+  location: variable event of type com.lpu.notification_service.messaging.NotificationEvent
+[ERROR] /C:/Users/eswar/Documents/omnicharge/notification-service/src/main/java/com/lpu/notification_service/messaging/NotificationListener.java:[23,38] cannot find symbol
+  symbol:   method getMobileNumber()
+  location: variable event of type com.lpu.notification_service.messaging.NotificationEvent
+[ERROR] /C:/Users/eswar/Documents/omnicharge/notification-service/src/main/java/com/lpu/notification_service/messaging/NotificationListener.java:[24,33] cannot find symbol
+  symbol:   method getMessage()
+  location: variable event of type com.lpu.notification_service.messaging.NotificationEvent
+[ERROR] /C:/Users/eswar/Documents/omnicharge/notification-service/src/main/java/com/lpu/notification_service/messaging/NotificationListener.java:[25,16] cannot find symbol
+  symbol:   method setType(event.getT[...]"SMS")
+  location: variable req of type com.lpu.notification_service.dto.NotificationDtos.NotificationRequest
+[ERROR] /C:/Users/eswar/Documents/omnicharge/notification-service/src/main/java/com/lpu/notification_service/messaging/NotificationListener.java:[25,30] cannot find symbol
+  symbol:   method getType()
+  location: variable event of type com.lpu.notification_service.messaging.NotificationEvent
+[ERROR] /C:/Users/eswar/Documents/omnicharge/notification-service/src/main/java/com/lpu/notification_service/messaging/NotificationListener.java:[25,56] cannot find symbol
+  symbol:   method getType()
+  location: variable event of type com.lpu.notification_service.messaging.NotificationEvent
+[ERROR] /C:/Users/eswar/Documents/omnicharge/notification-service/src/main/java/com/lpu/notification_service/messaging/NotificationListener.java:[27,13] cannot find symbol
+  symbol:   variable log
+  location: class com.lpu.notification_service.messaging.NotificationListener
+[ERROR] /C:/Users/eswar/Documents/omnicharge/notification-service/src/main/java/com/lpu/notification_service/messaging/NotificationListener.java:[27,78] cannot find symbol
+  symbol:   method getMobileNumber()
+  location: variable event of type com.lpu.notification_service.messaging.NotificationEvent
+[ERROR] /C:/Users/eswar/Documents/omnicharge/notification-service/src/main/java/com/lpu/notification_service/messaging/NotificationListener.java:[29,13] cannot find symbol
+  symbol:   variable log
+  location: class com.lpu.notification_service.messaging.NotificationListener
+[ERROR] /C:/Users/eswar/Documents/omnicharge/notification-service/src/main/java/com/lpu/notification_service/security/JwtAuthFilter.java:[45,17] cannot find symbol
+  symbol:   variable log
+  location: class com.lpu.notification_service.security.JwtAuthFilter
+[ERROR] /C:/Users/eswar/Documents/omnicharge/notification-service/src/main/java/com/lpu/notification_service/security/JwtAuthFilter.java:[47,17] cannot find symbol
+  symbol:   class UsernamePasswordAuthenticationToken
+  location: class com.lpu.notification_service.security.JwtAuthFilter
+[ERROR] /C:/Users/eswar/Documents/omnicharge/notification-service/src/main/java/com/lpu/notification_service/security/JwtAuthFilter.java:[48,29] cannot find symbol
+  symbol:   class UsernamePasswordAuthenticationToken
+  location: class com.lpu.notification_service.security.JwtAuthFilter
+[ERROR] /C:/Users/eswar/Documents/omnicharge/notification-service/src/main/java/com/lpu/notification_service/security/JwtAuthFilter.java:[50,45] cannot find symbol
+  symbol:   class SimpleGrantedAuthority
+  location: class com.lpu.notification_service.security.JwtAuthFilter
+[ERROR] /C:/Users/eswar/Documents/omnicharge/notification-service/src/main/java/com/lpu/notification_service/security/JwtAuthFilter.java:[52,17] cannot find symbol
+  symbol:   variable SecurityContextHolder
+  location: class com.lpu.notification_service.security.JwtAuthFilter
+[ERROR] /C:/Users/eswar/Documents/omnicharge/notification-service/src/main/java/com/lpu/notification_service/security/JwtAuthFilter.java:[55,13] cannot find symbol
+  symbol:   variable log
+  location: class com.lpu.notification_service.security.JwtAuthFilter
+[ERROR] /C:/Users/eswar/Documents/omnicharge/notification-service/src/main/java/com/lpu/notification_service/security/JwtUtil.java:[39,16] cannot find symbol
+  symbol:   variable Jwts
+  location: class com.lpu.notification_service.security.JwtUtil
+[ERROR] /C:/Users/eswar/Documents/omnicharge/notification-service/src/main/java/com/lpu/notification_service/security/JwtUtil.java:[48,16] cannot find symbol
+  symbol:   variable Keys
+  location: class com.lpu.notification_service.security.JwtUtil
+[ERROR] /C:/Users/eswar/Documents/omnicharge/notification-service/src/main/java/com/lpu/notification_service/security/SecurityConfig.java:[34,45] cannot find symbol
+  symbol:   class UsernamePasswordAuthenticationFilter
+  location: class com.lpu.notification_service.security.SecurityConfig
+[ERROR] /C:/Users/eswar/Documents/omnicharge/notification-service/src/main/java/com/lpu/notification_service/security/SecurityConfig.java:[23,61] cannot find symbol
+  symbol:   variable SessionCreationPolicy
+  location: class com.lpu.notification_service.security.SecurityConfig
+[INFO] 66 errors 
+[INFO] -------------------------------------------------------------
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD FAILURE
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  3.589 s
+[INFO] Finished at: 2026-03-28T15:22:56+05:30
+[INFO] ------------------------------------------------------------------------
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-compiler-plugin:3.13.0:compile (default-compile) on project notification-service: Compilation failure: Compilation failure: 
+[ERROR] /C:/Users/eswar/Documents/omnicharge/notification-service/src/main/java/com/lpu/notification_service/security/JwtAuthFilter.java:[9,51] package org.springframework.security.authentication does not exist
+[ERROR] /C:/Users/eswar/Documents/omnicharge/notification-service/src/main/java/com/lpu/notification_service/security/JwtAuthFilter.java:[10,51] package org.springframework.security.core.authority does not exist
+[ERROR] /C:/Users/eswar/Documents/omnicharge/notification-service/src/main/java/com/lpu/notification_service/security/JwtAuthFilter.java:[11,49] package org.springframework.security.core.context does not exist
+[ERROR] /C:/Users/eswar/Documents/omnicharge/notification-service/src/main/java/com/lpu/notification_service/security/JwtUtil.java:[4,32] package io.jsonwebtoken.security does not exist
+[ERROR] /C:/Users/eswar/Documents/omnicharge/notification-service/src/main/java/com/lpu/notification_service/security/JwtUtil.java:[38,13] cannot find symbol
+[ERROR]   symbol:   class Claims
+[ERROR]   location: class com.lpu.notification_service.security.JwtUtil
+[ERROR] /C:/Users/eswar/Documents/omnicharge/notification-service/src/main/java/com/lpu/notification_service/security/JwtUtil.java:[3,10] package io.jsonwebtoken does not exist
+[ERROR] /C:/Users/eswar/Documents/omnicharge/notification-service/src/main/java/com/lpu/notification_service/security/SecurityConfig.java:[6,67] package org.springframework.security.config.annotation.web.builders does not exist
+[ERROR] /C:/Users/eswar/Documents/omnicharge/notification-service/src/main/java/com/lpu/notification_service/security/SecurityConfig.java:[7,72] package org.springframework.security.config.annotation.web.configuration does not exist
+[ERROR] /C:/Users/eswar/Documents/omnicharge/notification-service/src/main/java/com/lpu/notification_service/security/SecurityConfig.java:[8,48] package org.springframework.security.config.http does not exist
+[ERROR] /C:/Users/eswar/Documents/omnicharge/notification-service/src/main/java/com/lpu/notification_service/security/SecurityConfig.java:[9,40] package org.springframework.security.web does not exist
+[ERROR] /C:/Users/eswar/Documents/omnicharge/notification-service/src/main/java/com/lpu/notification_service/security/SecurityConfig.java:[10,55] package org.springframework.security.web.authentication does not exist
+[ERROR] /C:/Users/eswar/Documents/omnicharge/notification-service/src/main/java/com/lpu/notification_service/security/SecurityConfig.java:[13,2] cannot find symbol
+[ERROR]   symbol: class EnableWebSecurity
+[ERROR] /C:/Users/eswar/Documents/omnicharge/notification-service/src/main/java/com/lpu/notification_service/security/SecurityConfig.java:[20,52] cannot find symbol
+[ERROR]   symbol:   class HttpSecurity
+[ERROR]   location: class com.lpu.notification_service.security.SecurityConfig
+[ERROR] /C:/Users/eswar/Documents/omnicharge/notification-service/src/main/java/com/lpu/notification_service/security/SecurityConfig.java:[20,12] cannot find symbol
+[ERROR]   symbol:   class SecurityFilterChain
+[ERROR]   location: class com.lpu.notification_service.security.SecurityConfig
+[ERROR] /C:/Users/eswar/Documents/omnicharge/notification-service/src/main/java/com/lpu/notification_service/service/NotificationService.java:[25,9] cannot find symbol
+[ERROR]   symbol:   variable log
+[ERROR]   location: class com.lpu.notification_service.service.NotificationService
+[ERROR] /C:/Users/eswar/Documents/omnicharge/notification-service/src/main/java/com/lpu/notification_service/service/NotificationService.java:[25,63] cannot find symbol
+[ERROR]   symbol:   method getMobileNumber()
+[ERROR]   location: variable req of type com.lpu.notification_service.dto.NotificationDtos.NotificationRequest
+[ERROR] /C:/Users/eswar/Documents/omnicharge/notification-service/src/main/java/com/lpu/notification_service/service/NotificationService.java:[28,24] cannot find symbol
+[ERROR]   symbol:   method getUserId()
+[ERROR]   location: variable req of type com.lpu.notification_service.dto.NotificationDtos.NotificationRequest
+[ERROR] /C:/Users/eswar/Documents/omnicharge/notification-service/src/main/java/com/lpu/notification_service/service/NotificationService.java:[29,30] cannot find symbol
+[ERROR]   symbol:   method getMobileNumber()
+[ERROR]   location: variable req of type com.lpu.notification_service.dto.NotificationDtos.NotificationRequest
+[ERROR] /C:/Users/eswar/Documents/omnicharge/notification-service/src/main/java/com/lpu/notification_service/service/NotificationService.java:[30,25] cannot find symbol
+[ERROR]   symbol:   method getMessage()
+[ERROR]   location: variable req of type com.lpu.notification_service.dto.NotificationDtos.NotificationRequest
+[ERROR] /C:/Users/eswar/Documents/omnicharge/notification-service/src/main/java/com/lpu/notification_service/service/NotificationService.java:[32,64] cannot find symbol
+[ERROR]   symbol:   method getType()
+[ERROR]   location: variable req of type com.lpu.notification_service.dto.NotificationDtos.NotificationRequest
+[ERROR] /C:/Users/eswar/Documents/omnicharge/notification-service/src/main/java/com/lpu/notification_service/service/NotificationService.java:[34,14] cannot find symbol
+[ERROR]   symbol:   method setType(com.lpu.notification_service.entity.Notification.NotificationType)
+[ERROR]   location: variable n of type com.lpu.notification_service.entity.Notification
+[ERROR] /C:/Users/eswar/Documents/omnicharge/notification-service/src/main/java/com/lpu/notification_service/service/NotificationService.java:[36,10] cannot find symbol
+[ERROR]   symbol:   method setStatus(com.lpu.notification_service.entity.Notification.NotificationStatus)
+[ERROR]   location: variable n of type com.lpu.notification_service.entity.Notification
+[ERROR] /C:/Users/eswar/Documents/omnicharge/notification-service/src/main/java/com/lpu/notification_service/service/NotificationService.java:[37,10] cannot find symbol
+[ERROR]   symbol:   method setReadStatus(boolean)
+[ERROR]   location: variable n of type com.lpu.notification_service.entity.Notification
+[ERROR] /C:/Users/eswar/Documents/omnicharge/notification-service/src/main/java/com/lpu/notification_service/service/NotificationService.java:[40,9] cannot find symbol
+[ERROR]   symbol:   variable log
+[ERROR]   location: class com.lpu.notification_service.service.NotificationService
+[ERROR] /C:/Users/eswar/Documents/omnicharge/notification-service/src/main/java/com/lpu/notification_service/service/NotificationService.java:[40,53] cannot find symbol
+[ERROR]   symbol:   method getId()
+[ERROR]   location: variable saved of type com.lpu.notification_service.entity.Notification
+[ERROR] /C:/Users/eswar/Documents/omnicharge/notification-service/src/main/java/com/lpu/notification_service/service/NotificationService.java:[97,10] cannot find symbol
+[ERROR]   symbol:   method setReadStatus(boolean)
+[ERROR]   location: variable n of type com.lpu.notification_service.entity.Notification
+[ERROR] /C:/Users/eswar/Documents/omnicharge/notification-service/src/main/java/com/lpu/notification_service/service/NotificationService.java:[106,9] cannot find symbol
+[ERROR]   symbol:   variable log
+[ERROR]   location: class com.lpu.notification_service.service.NotificationService
+[ERROR] /C:/Users/eswar/Documents/omnicharge/notification-service/src/main/java/com/lpu/notification_service/service/NotificationService.java:[113,9] cannot find symbol
+[ERROR]   symbol:   variable log
+[ERROR]   location: class com.lpu.notification_service.service.NotificationService
+[ERROR] /C:/Users/eswar/Documents/omnicharge/notification-service/src/main/java/com/lpu/notification_service/service/NotificationService.java:[136,61] cannot find symbol
+[ERROR]   symbol:   method getType()
+[ERROR]   location: variable n of type com.lpu.notification_service.entity.Notification
+[ERROR] /C:/Users/eswar/Documents/omnicharge/notification-service/src/main/java/com/lpu/notification_service/service/NotificationService.java:[138,46] cannot find symbol
+[ERROR]   symbol:   method getMobileNumber()
+[ERROR]   location: variable n of type com.lpu.notification_service.entity.Notification
+[ERROR] /C:/Users/eswar/Documents/omnicharge/notification-service/src/main/java/com/lpu/notification_service/service/NotificationService.java:[140,46] cannot find symbol
+[ERROR]   symbol:   method getStatus()
+[ERROR]   location: variable n of type com.lpu.notification_service.entity.Notification
+[ERROR] /C:/Users/eswar/Documents/omnicharge/notification-service/src/main/java/com/lpu/notification_service/service/NotificationService.java:[141,46] cannot find symbol
+[ERROR]   symbol:   method getMessage()
+[ERROR]   location: variable n of type com.lpu.notification_service.entity.Notification
+[ERROR] /C:/Users/eswar/Documents/omnicharge/notification-service/src/main/java/com/lpu/notification_service/service/NotificationService.java:[150,18] cannot find symbol
+[ERROR]   symbol:   method getSentAt()
+[ERROR]   location: variable n of type com.lpu.notification_service.entity.Notification
+[ERROR] /C:/Users/eswar/Documents/omnicharge/notification-service/src/main/java/com/lpu/notification_service/service/NotificationService.java:[150,42] cannot find symbol
+[ERROR]   symbol:   method getSentAt()
+[ERROR]   location: variable n of type com.lpu.notification_service.entity.Notification
+[ERROR] /C:/Users/eswar/Documents/omnicharge/notification-service/src/main/java/com/lpu/notification_service/service/NotificationService.java:[149,60] cannot find symbol
+[ERROR]   symbol:   method isReadStatus()
+[ERROR]   location: variable n of type com.lpu.notification_service.entity.Notification
+[ERROR] /C:/Users/eswar/Documents/omnicharge/notification-service/src/main/java/com/lpu/notification_service/service/NotificationService.java:[149,38] cannot find symbol
+[ERROR]   symbol:   method getStatus()
+[ERROR]   location: variable n of type com.lpu.notification_service.entity.Notification
+[ERROR] /C:/Users/eswar/Documents/omnicharge/notification-service/src/main/java/com/lpu/notification_service/service/NotificationService.java:[149,18] cannot find symbol
+[ERROR]   symbol:   method getType()
+[ERROR]   location: variable n of type com.lpu.notification_service.entity.Notification
+[ERROR] /C:/Users/eswar/Documents/omnicharge/notification-service/src/main/java/com/lpu/notification_service/service/NotificationService.java:[148,65] cannot find symbol
+[ERROR]   symbol:   method getMessage()
+[ERROR]   location: variable n of type com.lpu.notification_service.entity.Notification
+[ERROR] /C:/Users/eswar/Documents/omnicharge/notification-service/src/main/java/com/lpu/notification_service/service/NotificationService.java:[148,44] cannot find symbol
+[ERROR]   symbol:   method getMobileNumber()
+[ERROR]   location: variable n of type com.lpu.notification_service.entity.Notification
+[ERROR] /C:/Users/eswar/Documents/omnicharge/notification-service/src/main/java/com/lpu/notification_service/service/NotificationService.java:[148,29] cannot find symbol
+[ERROR]   symbol:   method getUserId()
+[ERROR]   location: variable n of type com.lpu.notification_service.entity.Notification
+[ERROR] /C:/Users/eswar/Documents/omnicharge/notification-service/src/main/java/com/lpu/notification_service/service/NotificationService.java:[148,18] cannot find symbol
+[ERROR]   symbol:   method getId()
+[ERROR]   location: variable n of type com.lpu.notification_service.entity.Notification
+[ERROR] /C:/Users/eswar/Documents/omnicharge/notification-service/src/main/java/com/lpu/notification_service/dto/NotificationDtos.java:[47,20] cannot infer type arguments for com.lpu.notification_service.dto.NotificationDtos.ApiResponse<>
+[ERROR]   reason: cannot infer type-variable(s) T
+[ERROR]     (actual and formal argument lists differ in length)
+[ERROR] /C:/Users/eswar/Documents/omnicharge/notification-service/src/main/java/com/lpu/notification_service/dto/NotificationDtos.java:[51,20] cannot infer type arguments for com.lpu.notification_service.dto.NotificationDtos.ApiResponse<>
+[ERROR]   reason: cannot infer type-variable(s) T
+[ERROR]     (actual and formal argument lists differ in length)
+[ERROR] /C:/Users/eswar/Documents/omnicharge/notification-service/src/main/java/com/lpu/notification_service/exception/GlobalExceptionHandler.java:[14,17] cannot find symbol
+[ERROR]   symbol:   variable log
+[ERROR]   location: class com.lpu.notification_service.exception.GlobalExceptionHandler
+[ERROR] /C:/Users/eswar/Documents/omnicharge/notification-service/src/main/java/com/lpu/notification_service/exception/GlobalExceptionHandler.java:[25,17] cannot find symbol
+[ERROR]   symbol:   variable log
+[ERROR]   location: class com.lpu.notification_service.exception.GlobalExceptionHandler
+[ERROR] /C:/Users/eswar/Documents/omnicharge/notification-service/src/main/java/com/lpu/notification_service/messaging/NotificationListener.java:[19,9] cannot find symbol
+[ERROR]   symbol:   variable log
+[ERROR]   location: class com.lpu.notification_service.messaging.NotificationListener
+[ERROR] /C:/Users/eswar/Documents/omnicharge/notification-service/src/main/java/com/lpu/notification_service/messaging/NotificationListener.java:[19,67] cannot find symbol
+[ERROR]   symbol:   method getMobileNumber()
+[ERROR]   location: variable event of type com.lpu.notification_service.messaging.NotificationEvent
+[ERROR] /C:/Users/eswar/Documents/omnicharge/notification-service/src/main/java/com/lpu/notification_service/messaging/NotificationListener.java:[22,32] cannot find symbol
+[ERROR]   symbol:   method getUserId()
+[ERROR]   location: variable event of type com.lpu.notification_service.messaging.NotificationEvent
+[ERROR] /C:/Users/eswar/Documents/omnicharge/notification-service/src/main/java/com/lpu/notification_service/messaging/NotificationListener.java:[23,38] cannot find symbol
+[ERROR]   symbol:   method getMobileNumber()
+[ERROR]   location: variable event of type com.lpu.notification_service.messaging.NotificationEvent
+[ERROR] /C:/Users/eswar/Documents/omnicharge/notification-service/src/main/java/com/lpu/notification_service/messaging/NotificationListener.java:[24,33] cannot find symbol
+[ERROR]   symbol:   method getMessage()
+[ERROR]   location: variable event of type com.lpu.notification_service.messaging.NotificationEvent
+[ERROR] /C:/Users/eswar/Documents/omnicharge/notification-service/src/main/java/com/lpu/notification_service/messaging/NotificationListener.java:[25,16] cannot find symbol
+[ERROR]   symbol:   method setType(event.getT[...]"SMS")
+[ERROR]   location: variable req of type com.lpu.notification_service.dto.NotificationDtos.NotificationRequest
+[ERROR] /C:/Users/eswar/Documents/omnicharge/notification-service/src/main/java/com/lpu/notification_service/messaging/NotificationListener.java:[25,30] cannot find symbol
+[ERROR]   symbol:   method getType()
+[ERROR]   location: variable event of type com.lpu.notification_service.messaging.NotificationEvent
+[ERROR] /C:/Users/eswar/Documents/omnicharge/notification-service/src/main/java/com/lpu/notification_service/messaging/NotificationListener.java:[25,56] cannot find symbol
+[ERROR]   symbol:   method getType()
+[ERROR]   location: variable event of type com.lpu.notification_service.messaging.NotificationEvent
+[ERROR] /C:/Users/eswar/Documents/omnicharge/notification-service/src/main/java/com/lpu/notification_service/messaging/NotificationListener.java:[27,13] cannot find symbol
+[ERROR]   symbol:   variable log
+[ERROR]   location: class com.lpu.notification_service.messaging.NotificationListener
+[ERROR] /C:/Users/eswar/Documents/omnicharge/notification-service/src/main/java/com/lpu/notification_service/messaging/NotificationListener.java:[27,78] cannot find symbol
+[ERROR]   symbol:   method getMobileNumber()
+[ERROR]   location: variable event of type com.lpu.notification_service.messaging.NotificationEvent
+[ERROR] /C:/Users/eswar/Documents/omnicharge/notification-service/src/main/java/com/lpu/notification_service/messaging/NotificationListener.java:[29,13] cannot find symbol
+[ERROR]   symbol:   variable log
+[ERROR]   location: class com.lpu.notification_service.messaging.NotificationListener
+[ERROR] /C:/Users/eswar/Documents/omnicharge/notification-service/src/main/java/com/lpu/notification_service/security/JwtAuthFilter.java:[45,17] cannot find symbol
+[ERROR]   symbol:   variable log
+[ERROR]   location: class com.lpu.notification_service.security.JwtAuthFilter
+[ERROR] /C:/Users/eswar/Documents/omnicharge/notification-service/src/main/java/com/lpu/notification_service/security/JwtAuthFilter.java:[47,17] cannot find symbol
+[ERROR]   symbol:   class UsernamePasswordAuthenticationToken
+[ERROR]   location: class com.lpu.notification_service.security.JwtAuthFilter
+[ERROR] /C:/Users/eswar/Documents/omnicharge/notification-service/src/main/java/com/lpu/notification_service/security/JwtAuthFilter.java:[48,29] cannot find symbol
+[ERROR]   symbol:   class UsernamePasswordAuthenticationToken
+[ERROR]   location: class com.lpu.notification_service.security.JwtAuthFilter
+[ERROR] /C:/Users/eswar/Documents/omnicharge/notification-service/src/main/java/com/lpu/notification_service/security/JwtAuthFilter.java:[50,45] cannot find symbol
+[ERROR]   symbol:   class SimpleGrantedAuthority
+[ERROR]   location: class com.lpu.notification_service.security.JwtAuthFilter
+[ERROR] /C:/Users/eswar/Documents/omnicharge/notification-service/src/main/java/com/lpu/notification_service/security/JwtAuthFilter.java:[52,17] cannot find symbol
+[ERROR]   symbol:   variable SecurityContextHolder
+[ERROR]   location: class com.lpu.notification_service.security.JwtAuthFilter
+[ERROR] /C:/Users/eswar/Documents/omnicharge/notification-service/src/main/java/com/lpu/notification_service/security/JwtAuthFilter.java:[55,13] cannot find symbol
+[ERROR]   symbol:   variable log
+[ERROR]   location: class com.lpu.notification_service.security.JwtAuthFilter
+[ERROR] /C:/Users/eswar/Documents/omnicharge/notification-service/src/main/java/com/lpu/notification_service/security/JwtUtil.java:[39,16] cannot find symbol
+[ERROR]   symbol:   variable Jwts
+[ERROR]   location: class com.lpu.notification_service.security.JwtUtil
+[ERROR] /C:/Users/eswar/Documents/omnicharge/notification-service/src/main/java/com/lpu/notification_service/security/JwtUtil.java:[48,16] cannot find symbol
+[ERROR]   symbol:   variable Keys
+[ERROR]   location: class com.lpu.notification_service.security.JwtUtil
+[ERROR] /C:/Users/eswar/Documents/omnicharge/notification-service/src/main/java/com/lpu/notification_service/security/SecurityConfig.java:[34,45] cannot find symbol
+[ERROR]   symbol:   class UsernamePasswordAuthenticationFilter
+[ERROR]   location: class com.lpu.notification_service.security.SecurityConfig
+[ERROR] /C:/Users/eswar/Documents/omnicharge/notification-service/src/main/java/com/lpu/notification_service/security/SecurityConfig.java:[23,61] cannot find symbol
+[ERROR]   symbol:   variable SessionCreationPolicy
+[ERROR]   location: class com.lpu.notification_service.security.SecurityConfig
+[ERROR] -> [Help 1]
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException

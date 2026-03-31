@@ -1,0 +1,404 @@
+package com.lpu.recharge_service;
+
+import com.lpu.recharge_service.client.*;
+import com.lpu.recharge_service.dto.RechargeDtos;
+import com.lpu.recharge_service.entity.Recharge;
+import com.lpu.recharge_service.repository.RechargeRepository;
+import com.lpu.recharge_service.service.RechargeService;
+import org.junit.jupiter.api.*;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.*;
+import org.mockito.junit.jupiter.MockitoExtension;
+import org.mockito.junit.jupiter.MockitoSettings;
+import org.mockito.quality.Strictness;
+import org.springframework.amqp.rabbit.core.RabbitTemplate;
+
+import java.time.LocalDateTime;
+import java.util.*;
+
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.*;
+import static org.mockito.Mockito.*;
+
+/**
+ * ============================================================
+ * RechargeServiceTest — Pure unit tests for RechargeService
+ * ============================================================
+ *
+ * WHAT IS BEING TESTED?
+ *   The entire recharge orchestration flow inside RechargeService:
+ *   plan validation → payment processing → status update →
+ *   RabbitMQ notification → graceful fallback to Feign when
+ *   RabbitMQ is unavailable.
+ *
+ * WHY @ExtendWith(MockitoExtension.class)?
+ *   Activates Mockito's JUnit 5 extension so @Mock and @InjectMocks
+ *   annotations are processed. Without this, all @Mock fields stay
+ *   null and every test throws NullPointerException.
+ *
+ * WHY @MockitoSettings(strictness = LENIENT)?
+ *   setUp() configures shared mocks (opResp, payResp, testRecharge)
+ *   used across all tests. Strict mode would throw
+ *   UnnecessaryStubbingException when a stub configured in setUp()
+ *   isn't called by a specific test (e.g., testGetRechargeHistory
+ *   doesn't use operatorClient stubs). LENIENT disables that check.
+ *
+ * WHY IS THE mockito-extensions FILE REQUIRED?
+ *   RabbitTemplate is a Spring class that Mockito's default
+ *   subclass proxy cannot reliably intercept on Java 17 because of
+ *   JDK module encapsulation. The file
+ *       src/test/resources/mockito-extensions/org.mockito.plugins.MockMaker
+ *   containing "mock-maker-inline" switches Mockito to byte-buddy's
+ *   inline instrumentation mode, which can mock ANY class.
+ *
+ *   ⚠️  CRITICAL PATH FIX (this was the primary bug):
+ *       The file was at src/test/java/resources/... — that path is
+ *       NOT on the Maven test classpath. Maven only scans
+ *       src/test/resources/ for test classpath resources.
+ *       Moving it to src/test/resources/mockito-extensions/... fixes
+ *       the loading failure that caused all tests to fail with
+ *       "Cannot mock/spy class org.springframework.amqp.rabbit.core.RabbitTemplate"
+ *       or similar Mockito instrumentation errors.
+ *
+ * ARCHITECTURE UNDER TEST:
+ *   RechargeService depends on 5 collaborators, all mocked here:
+ *   ┌─────────────────────────────────────────────────────┐
+ *   │  RechargeService (real)                             │
+ *   │  ├── RechargeRepository (mock) — in-memory DB fake  │
+ *   │  ├── OperatorClient     (mock) — fake Feign HTTP    │
+ *   │  ├── PaymentClient      (mock) — fake Feign HTTP    │
+ *   │  ├── NotificationClient (mock) — fake Feign HTTP    │
+ *   │  └── RabbitTemplate     (mock) — fake MQ producer   │
+ *   └─────────────────────────────────────────────────────┘
+ */
+@ExtendWith(MockitoExtension.class)
+@MockitoSettings(strictness = Strictness.LENIENT)
+public class RechargeServiceTest {
+
+    // ── Mocks ────────────────────────────────────────────────────────────────
+    @Mock private RechargeRepository rechargeRepository;
+    @Mock private OperatorClient operatorClient;
+    @Mock private PaymentClient paymentClient;
+    @Mock private NotificationClient notificationClient;
+    @Mock private RabbitTemplate rabbitTemplate;
+
+    // ── System Under Test ────────────────────────────────────────────────────
+    @InjectMocks
+    private RechargeService rechargeService;
+
+    // ── Shared Test Fixtures ──────────────────────────────────────────────────
+    private Recharge testRecharge;
+    private RechargeDtos.OperatorApiResponse opResp;
+    private RechargeDtos.PaymentApiResponse payResp;
+
+    @BeforeEach
+    void setUp() {
+        // ── Plan stub ────────────────────────────────────────────────────────
+        RechargeDtos.PlanDetails plan = new RechargeDtos.PlanDetails();
+        plan.setId(1L);
+        plan.setOperatorId(1L);
+        plan.setOperatorName("Jio");
+        plan.setPlanName("Basic");
+        plan.setPrice(199.0);
+        plan.setValidityDays(28);
+
+        // Operator API wraps the plan in a success response envelope
+        opResp = new RechargeDtos.OperatorApiResponse();
+        opResp.setSuccess(true);
+        opResp.setData(plan);
+
+        // Payment API success response
+        payResp = new RechargeDtos.PaymentApiResponse();
+        payResp.setSuccess(true);
+
+        // What the repository returns after save() — a completed recharge
+        testRecharge = new Recharge();
+        testRecharge.setId(1L);
+        testRecharge.setUserId(1L);
+        testRecharge.setMobileNumber("9876543210");
+        testRecharge.setOperatorId(1L);
+        testRecharge.setOperatorName("Jio");
+        testRecharge.setPlanId(1L);
+        testRecharge.setPlanName("Basic");
+        testRecharge.setAmount(199.0);
+        testRecharge.setValidityDays(28);
+        testRecharge.setStatus(Recharge.RechargeStatus.SUCCESS);
+        testRecharge.setRechargeDate(LocalDateTime.now());
+    }
+
+    // ═════════════════════════════════════════════════════════════════════════
+    // INITIATE RECHARGE TESTS
+    // ═════════════════════════════════════════════════════════════════════════
+
+    /**
+     * HAPPY PATH — Complete successful recharge:
+     *   1. operator-service returns valid plan
+     *   2. recharge saved as PENDING
+     *   3. payment-service returns success
+     *   4. recharge updated to SUCCESS
+     *   5. RabbitMQ notification published
+     *
+     * Verifies both the return value AND all side-effects (verify calls).
+     */
+    @Test
+    @DisplayName("initiateRecharge: all services succeed → status SUCCESS, RabbitMQ called")
+    void testInitiateRecharge_success() {
+        // ARRANGE
+        RechargeDtos.RechargeRequest req = buildRechargeRequest(1L, "9876543210", 1L);
+
+        when(operatorClient.getPlanById(1L)).thenReturn(opResp);
+        when(paymentClient.processPayment(any())).thenReturn(payResp);
+        // save() is called twice: PENDING then SUCCESS. Return SUCCESS both times for simplicity.
+        when(rechargeRepository.save(any(Recharge.class))).thenReturn(testRecharge);
+        // RabbitTemplate.convertAndSend() is void — doNothing() is the correct stub
+        doNothing().when(rabbitTemplate).convertAndSend(anyString(), anyString(), any(Object.class));
+
+        // ACT
+        RechargeDtos.RechargeResponse response = rechargeService.initiateRecharge(req);
+
+        // ASSERT — return value
+        assertNotNull(response, "Response must not be null");
+        assertEquals("9876543210", response.getMobileNumber());
+        assertEquals(199.0, response.getAmount());
+        assertEquals("SUCCESS", response.getStatus(), "Status must be SUCCESS");
+
+        // ASSERT — full flow was triggered (all 3 collaborators called)
+        verify(operatorClient).getPlanById(1L);                               // plan validated
+        verify(paymentClient).processPayment(any());                           // payment called
+        verify(rabbitTemplate).convertAndSend(anyString(), anyString(), any()); // notification sent
+    }
+
+    /**
+     * INVALID PLAN: operator-service returns success=false →
+     * should throw RuntimeException immediately.
+     * Payment must NOT be called — no point paying for an invalid plan.
+     */
+    @Test
+    @DisplayName("initiateRecharge: invalid plan ID → RuntimeException, payment never called")
+    void testInitiateRecharge_invalidPlan_throws() {
+        RechargeDtos.RechargeRequest req = buildRechargeRequest(1L, "9876543210", 99L);
+
+        RechargeDtos.OperatorApiResponse failResponse = new RechargeDtos.OperatorApiResponse();
+        failResponse.setSuccess(false); // plan not found
+
+        when(operatorClient.getPlanById(99L)).thenReturn(failResponse);
+
+        assertThrows(RuntimeException.class,
+                () -> rechargeService.initiateRecharge(req),
+                "Must throw when operator returns success=false");
+
+        // Critical: payment should NOT be called for invalid plan
+        verify(paymentClient, never()).processPayment(any());
+    }
+
+    /**
+     * PAYMENT FAILURE: Plan is valid, but payment-service returns success=false.
+     * Recharge should be saved with status FAILED (not throw an exception —
+     * the record exists so the user can see "FAILED" in their history).
+     */
+    @Test
+    @DisplayName("initiateRecharge: payment fails → status FAILED (not an exception)")
+    void testInitiateRecharge_paymentFails_statusFailed() {
+        RechargeDtos.RechargeRequest req = buildRechargeRequest(1L, "9876543210", 1L);
+
+        RechargeDtos.PaymentApiResponse failedPayment = new RechargeDtos.PaymentApiResponse();
+        failedPayment.setSuccess(false);
+
+        // Build the FAILED recharge that repo.save() returns after payment failure
+        Recharge failedRecharge = new Recharge();
+        failedRecharge.setId(2L);
+        failedRecharge.setUserId(1L);
+        failedRecharge.setMobileNumber("9876543210");
+        failedRecharge.setOperatorId(1L);
+        failedRecharge.setOperatorName("Jio");
+        failedRecharge.setPlanId(1L);
+        failedRecharge.setPlanName("Basic");
+        failedRecharge.setAmount(199.0);
+        failedRecharge.setValidityDays(28);
+        failedRecharge.setStatus(Recharge.RechargeStatus.FAILED);
+        failedRecharge.setRechargeDate(LocalDateTime.now());
+
+        when(operatorClient.getPlanById(1L)).thenReturn(opResp);
+        when(paymentClient.processPayment(any())).thenReturn(failedPayment);
+        when(rechargeRepository.save(any(Recharge.class))).thenReturn(failedRecharge);
+
+        RechargeDtos.RechargeResponse response = rechargeService.initiateRecharge(req);
+
+        assertEquals("FAILED", response.getStatus(),
+                "Status must be FAILED when payment service returns success=false");
+    }
+
+    // ═════════════════════════════════════════════════════════════════════════
+    // RECHARGE HISTORY TESTS
+    // ═════════════════════════════════════════════════════════════════════════
+
+    /**
+     * Happy path: user has recharge history → returns correctly mapped list.
+     */
+    @Test
+    @DisplayName("getRechargeHistory: userId with records → returns non-empty list")
+    void testGetRechargeHistory_returnsList() {
+        when(rechargeRepository.findByUserIdOrderByRechargeDateDesc(1L))
+                .thenReturn(List.of(testRecharge));
+
+        List<RechargeDtos.RechargeResponse> history = rechargeService.getRechargeHistory(1L);
+
+        assertEquals(1, history.size(), "Must return exactly 1 recharge");
+        assertEquals("9876543210", history.get(0).getMobileNumber());
+        assertEquals(199.0, history.get(0).getAmount());
+    }
+
+    /**
+     * New user with no recharge history → should return empty list, not null or exception.
+     */
+    @Test
+    @DisplayName("getRechargeHistory: userId with no records → returns empty list")
+    void testGetRechargeHistory_emptyList() {
+        when(rechargeRepository.findByUserIdOrderByRechargeDateDesc(99L))
+                .thenReturn(List.of());
+
+        List<RechargeDtos.RechargeResponse> history = rechargeService.getRechargeHistory(99L);
+
+        assertNotNull(history, "Result must not be null even for empty history");
+        assertEquals(0, history.size(), "Empty list expected for user with no recharges");
+    }
+
+    // ═════════════════════════════════════════════════════════════════════════
+    // GET BY ID TESTS
+    // ═════════════════════════════════════════════════════════════════════════
+
+    /**
+     * Existing recharge ID → returns correct RechargeResponse.
+     */
+    @Test
+    @DisplayName("getRechargeById: existing ID → returns correct response")
+    void testGetRechargeById_success() {
+        when(rechargeRepository.findById(1L)).thenReturn(Optional.of(testRecharge));
+
+        RechargeDtos.RechargeResponse response = rechargeService.getRechargeById(1L);
+
+        assertEquals("SUCCESS", response.getStatus());
+        assertEquals(199.0, response.getAmount());
+        assertEquals("Jio", response.getOperatorName());
+    }
+
+    /**
+     * Non-existent recharge ID → must throw RuntimeException.
+     */
+    @Test
+    @DisplayName("getRechargeById: non-existent ID → RuntimeException")
+    void testGetRechargeById_notFound_throws() {
+        when(rechargeRepository.findById(99L)).thenReturn(Optional.empty());
+
+        assertThrows(RuntimeException.class,
+                () -> rechargeService.getRechargeById(99L),
+                "Must throw RuntimeException for unknown recharge ID");
+    }
+
+    // ═════════════════════════════════════════════════════════════════════════
+    // GET BY MOBILE TESTS
+    // ═════════════════════════════════════════════════════════════════════════
+
+    /**
+     * Mobile number with recharge history → returns list with correct data.
+     */
+    @Test
+    @DisplayName("getRechargesByMobile: valid mobile → returns recharge list")
+    void testGetRechargesByMobile_returnsList() {
+        when(rechargeRepository.findByMobileNumberOrderByRechargeDateDesc("9876543210"))
+                .thenReturn(List.of(testRecharge));
+
+        List<RechargeDtos.RechargeResponse> result =
+                rechargeService.getRechargesByMobile("9876543210");
+
+        assertEquals(1, result.size());
+        assertEquals(199.0, result.get(0).getAmount());
+        assertEquals("Basic", result.get(0).getPlanName());
+    }
+
+    /**
+     * Mobile number with no history → empty list (not null, not exception).
+     */
+    @Test
+    @DisplayName("getRechargesByMobile: mobile with no records → empty list")
+    void testGetRechargesByMobile_emptyList() {
+        when(rechargeRepository.findByMobileNumberOrderByRechargeDateDesc("0000000000"))
+                .thenReturn(List.of());
+
+        List<RechargeDtos.RechargeResponse> result =
+                rechargeService.getRechargesByMobile("0000000000");
+
+        assertNotNull(result);
+        assertEquals(0, result.size());
+    }
+
+    // ═════════════════════════════════════════════════════════════════════════
+    // RABBITMQ FALLBACK TEST
+    // ═════════════════════════════════════════════════════════════════════════
+
+    /**
+     * RABBITMQ DOWN — GRACEFUL DEGRADATION:
+     *   When RabbitMQ is unavailable (throws RuntimeException),
+     *   RechargeService must:
+     *     1. Catch the exception (NOT propagate it — recharge already completed)
+     *     2. Fall back to calling notificationClient.sendNotification() directly
+     *     3. Still return a successful RechargeResponse to the user
+     *
+     * This tests the "graceful degradation" pattern — the recharge
+     * succeeds even if the messaging infrastructure is temporarily down.
+     * The user gets their recharge; the notification is sent via direct
+     * Feign call as fallback.
+     *
+     * WHY doThrow() here instead of thenThrow()?
+     *   rabbitTemplate.convertAndSend() returns void. You cannot use
+     *   when(...).thenThrow() on void methods — the compiler won't accept it.
+     *   doThrow().when(...) is the correct Mockito API for void methods.
+     */
+    @Test
+    @DisplayName("initiateRecharge: RabbitMQ down → falls back to Feign notification, recharge succeeds")
+    void testRabbitMQ_down_fallsBackToFeign() {
+        // ARRANGE
+        RechargeDtos.RechargeRequest req = buildRechargeRequest(1L, "9876543210", 1L);
+
+        when(operatorClient.getPlanById(1L)).thenReturn(opResp);
+        when(paymentClient.processPayment(any())).thenReturn(payResp);
+        when(rechargeRepository.save(any(Recharge.class))).thenReturn(testRecharge);
+
+        // Simulate RabbitMQ broker being unavailable
+        doThrow(new RuntimeException("Connection refused: RabbitMQ down"))
+                .when(rabbitTemplate)
+                .convertAndSend(anyString(), anyString(), any(Object.class));
+
+        // Set up the Feign fallback response
+        RechargeDtos.NotificationApiResponse fallbackResponse = new RechargeDtos.NotificationApiResponse();
+        fallbackResponse.setSuccess(true);
+        when(notificationClient.sendNotification(any())).thenReturn(fallbackResponse);
+
+        // ACT — recharge should still succeed despite RabbitMQ being down
+        RechargeDtos.RechargeResponse response = rechargeService.initiateRecharge(req);
+
+        // ASSERT — recharge completed successfully
+        assertNotNull(response, "Recharge response must not be null even when RabbitMQ is down");
+        assertEquals("SUCCESS", response.getStatus(),
+                "Recharge must succeed even when RabbitMQ is unavailable");
+
+        // ASSERT — Feign fallback was actually invoked
+        verify(notificationClient).sendNotification(any());
+    }
+
+    // ═════════════════════════════════════════════════════════════════════════
+    // HELPER METHOD
+    // ═════════════════════════════════════════════════════════════════════════
+
+    /**
+     * Builds a RechargeRequest DTO — avoids repeating the same 3 lines in every test.
+     */
+    private RechargeDtos.RechargeRequest buildRechargeRequest(
+            Long userId, String mobile, Long planId) {
+        RechargeDtos.RechargeRequest req = new RechargeDtos.RechargeRequest();
+        req.setUserId(userId);
+        req.setMobileNumber(mobile);
+        req.setPlanId(planId);
+        return req;
+    }
+}

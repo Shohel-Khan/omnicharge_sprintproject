@@ -1,0 +1,400 @@
+20 SonarQube Flaws for .NET Microservices
+Exercise Workbook
+
+Exercise 1: SQL Injection by String Concatenation
+Issue explanation: Building SQL queries by concatenating user input can allow malicious SQL to be executed against the database. In microservices, this can expose critical product, order, or customer data.
+
+Flawed starter code
+public class ProductRepository
+{
+    private readonly string _connectionString;
+
+    public ProductRepository(string connectionString)
+    {
+        _connectionString = connectionString;
+    }
+
+    public async Task<Product?> GetProductAsync(string productName)
+    {
+        using var connection = new SqlConnection(_connectionString);
+        await connection.OpenAsync();
+
+        string sql = "SELECT * FROM Products WHERE Name = '" + productName + "'";
+        using var command = new SqlCommand(sql, connection);
+
+        using var reader = await command.ExecuteReaderAsync();
+        if (await reader.ReadAsync())
+        {
+            return new Product
+            {
+                Id = (int)reader["Id"],
+                Name = reader["Name"].ToString()!
+            };
+        }
+
+        return null;
+    }
+}
+Student answer area
+
+Exercise 2: Hard-Coded Secrets
+Issue explanation: Credentials or API keys embedded directly in source code can leak through repositories, logs, or deployments. SonarQube treats this as a security-sensitive issue.
+
+Flawed starter code
+public class PaymentGatewayService
+{
+    private const string ApiKey = "sk-live-123456";
+    private const string Secret = "ProdSecret@123";
+
+    public void Connect()
+    {
+        Console.WriteLine($"Connecting with {ApiKey}");
+    }
+}
+Student answer area
+
+Exercise 3: Possible Null Reference Dereference
+Issue explanation: Dereferencing nested objects without checking for null can cause runtime crashes in production APIs and message handlers.
+
+Flawed starter code
+public class CustomerService
+{
+    public string GetCustomerCity(Customer customer)
+    {
+        return customer.Address.City.ToUpper();
+    }
+}
+Student answer area
+
+Exercise 4: Empty Catch Block
+Issue explanation: Catching an exception and doing nothing hides failures and makes production troubleshooting difficult.
+
+Flawed starter code
+public class OrderService
+{
+    private readonly IOrderRepository _repository;
+
+    public OrderService(IOrderRepository repository)
+    {
+        _repository = repository;
+    }
+
+    public async Task SaveAsync(Order order)
+    {
+        try
+        {
+            await _repository.SaveAsync(order);
+        }
+        catch (Exception)
+        {
+        }
+    }
+}
+Student answer area
+
+Exercise 5: Overly Generic Exception Handling
+Issue explanation: Catching Exception for every error path prevents meaningful handling of validation, domain, and infrastructure failures.
+
+Flawed starter code
+[ApiController]
+[Route("api/orders")]
+public class OrdersController : ControllerBase
+{
+    private readonly IOrderService _service;
+
+    public OrdersController(IOrderService service)
+    {
+        _service = service;
+    }
+
+    [HttpPost]
+    public async Task<IActionResult> Create(OrderDto dto)
+    {
+        try
+        {
+            await _service.CreateAsync(dto);
+            return Ok();
+        }
+        catch (Exception ex)
+        {
+            return BadRequest(ex.Message);
+        }
+    }
+}
+Student answer area
+
+Exercise 6: Exposing Internal Exception Details
+Issue explanation: Returning raw exception details to the client leaks stack traces and internal implementation details.
+
+Flawed starter code
+public async Task<IActionResult> ProcessAsync()
+{
+    try
+    {
+        await _service.RunAsync();
+        return Ok();
+    }
+    catch (Exception ex)
+    {
+        return StatusCode(500, ex.ToString());
+    }
+}
+Student answer area
+
+Exercise 7: Logging Sensitive Data
+Issue explanation: Passwords, access tokens, and personal identifiers should not be written to logs because logs are often widely accessible.
+
+Flawed starter code
+public class AuthService
+{
+    private readonly ILogger<AuthService> _logger;
+
+    public AuthService(ILogger<AuthService> logger)
+    {
+        _logger = logger;
+    }
+
+    public void Login(LoginRequest request, string token)
+    {
+        _logger.LogInformation("Login request: {Email} / {Password}", request.Email, request.Password);
+        _logger.LogInformation("JWT Token: {Token}", token);
+    }
+}
+Student answer area
+
+Exercise 8: Blocking Async Calls with .Result
+Issue explanation: Using .Result or .Wait() can block threads and may lead to deadlocks or throughput issues under load.
+
+Flawed starter code
+[HttpGet]
+public IActionResult Get()
+{
+    var data = _orderService.GetOrdersAsync().Result;
+    return Ok(data);
+}
+Student answer area
+
+Exercise 9: Improper HttpClient Usage
+Issue explanation: Creating a new HttpClient for each request can exhaust sockets and degrade performance in microservices.
+
+Flawed starter code
+public class InventoryClient
+{
+    public async Task<string> CallInventoryAsync()
+    {
+        using var client = new HttpClient();
+        return await client.GetStringAsync("https://inventory/api/items");
+    }
+}
+Student answer area
+
+Exercise 10: Undisposed IDisposable Resource
+Issue explanation: Leaving disposable objects open can cause memory, file handle, or connection leaks.
+
+Flawed starter code
+public class FileService
+{
+    public string ReadFile(string path)
+    {
+        var reader = new StreamReader(path);
+        return reader.ReadToEnd();
+    }
+}
+Student answer area
+
+Exercise 11: Path Traversal Risk
+Issue explanation: Using a file name directly from input can allow access to unintended files outside the expected folder.
+
+Flawed starter code
+public class InvoiceService
+{
+    public string ReadInvoice(string fileName)
+    {
+        var path = "/data/invoices/" + fileName;
+        return File.ReadAllText(path);
+    }
+}
+Student answer area
+
+Exercise 12: OS Command Injection
+Issue explanation: Passing user input into shell commands can allow arbitrary command execution on the host machine.
+
+Flawed starter code
+public class BackupService
+{
+    public void Backup(string fileName)
+    {
+        var psi = new ProcessStartInfo("cmd.exe", "/c copy " + fileName + " D:\\backup");
+        Process.Start(psi);
+    }
+}
+Student answer area
+
+Exercise 13: Weak Random Number Generation
+Issue explanation: System.Random is predictable and should not be used for OTPs, reset tokens, or security-sensitive values.
+
+Flawed starter code
+public class OtpService
+{
+    public string GenerateOtp()
+    {
+        var random = new Random();
+        return random.Next(100000, 999999).ToString();
+    }
+}
+Student answer area
+
+Exercise 14: Weak Hashing Algorithm
+Issue explanation: Old algorithms such as MD5 are not suitable for password hashing or other security-sensitive operations.
+
+Flawed starter code
+public class PasswordService
+{
+    public string HashPassword(string password)
+    {
+        using var md5 = MD5.Create();
+        var bytes = Encoding.UTF8.GetBytes(password);
+        var hash = md5.ComputeHash(bytes);
+        return Convert.ToBase64String(hash);
+    }
+}
+Student answer area
+
+Exercise 15: Disabled SSL Certificate Validation
+Issue explanation: Blindly accepting any certificate defeats TLS and opens the door to man-in-the-middle attacks.
+
+Flawed starter code
+public class ExternalApiService
+{
+    public HttpClient CreateClient()
+    {
+        var handler = new HttpClientHandler
+        {
+            ServerCertificateCustomValidationCallback = (_, _, _, _) => true
+        };
+
+        return new HttpClient(handler);
+    }
+}
+Student answer area
+
+Exercise 16: Insecure Deserialization
+Issue explanation: Deserializing untrusted binary payloads can be dangerous and may allow malicious object graphs to be loaded.
+
+Flawed starter code
+public class MessageDeserializer
+{
+    public object Deserialize(byte[] data)
+    {
+        var formatter = new BinaryFormatter();
+        using var stream = new MemoryStream(data);
+        return formatter.Deserialize(stream);
+    }
+}
+Student answer area
+
+Exercise 17: High Cognitive Complexity
+Issue explanation: Long methods with heavy nesting are hard to test, hard to review, and error-prone when business rules change.
+
+Flawed starter code
+public class BillingService
+{
+    public decimal ProcessOrder(Order order)
+    {
+        decimal total = 0;
+
+        if (order != null)
+        {
+            if (order.Items != null)
+            {
+                foreach (var item in order.Items)
+                {
+                    if (item.Quantity > 0)
+                    {
+                        if (item.Price > 0)
+                        {
+                            total += item.Quantity * item.Price;
+
+                            if (order.CustomerType == "Premium")
+                            {
+                                total *= 0.9m;
+                            }
+                            else
+                            {
+                                if (order.CustomerType == "Employee")
+                                {
+                                    total *= 0.8m;
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        return total;
+    }
+}
+Student answer area
+
+Exercise 18: Duplicate Code Across Services
+Issue explanation: Repeated validation or utility logic across services increases maintenance effort and causes inconsistent behavior over time.
+
+Flawed starter code
+public class CustomerService
+{
+    public bool IsValidEmail(string email)
+    {
+        return email.Contains("@") && email.Contains(".");
+    }
+}
+
+public class VendorService
+{
+    public bool IsValidEmail(string email)
+    {
+        return email.Contains("@") && email.Contains(".");
+    }
+}
+Student answer area
+
+Exercise 19: Mutable Static Shared State
+Issue explanation: Shared mutable static data can cause race conditions in multi-threaded microservices.
+
+Flawed starter code
+public class RequestTracker
+{
+    public static int RequestCount = 0;
+
+    public void Increment()
+    {
+        RequestCount++;
+    }
+}
+Student answer area
+
+Exercise 20: Missing CancellationToken in I/O Calls
+Issue explanation: External calls without cancellation support can hang longer than necessary and reduce service resilience.
+
+Flawed starter code
+public class ShippingClient
+{
+    private readonly HttpClient _httpClient;
+
+    public ShippingClient(HttpClient httpClient)
+    {
+        _httpClient = httpClient;
+    }
+
+    public async Task<string> GetShippingStatusAsync()
+    {
+        var response = await _httpClient.GetAsync("/api/shipping/status");
+        return await response.Content.ReadAsStringAsync();
+    }
+}
+Student answer area
+
+How to Use This Exercise Sheet
+Take one flaw at a time and first identify whether it is a security issue, bug, or maintainability problem.
+Rewrite the flawed code into production-ready .NET microservice code using dependency injection, structured logging, async/await, configuration, and safer APIs where appropriate.
+After refactoring, run SonarQube again and compare the before-and-after findings.

@@ -1,0 +1,45 @@
+server.port=8082
+spring.datasource.url=jdbc:postgresql://postgres:5432/operatordb
+spring.datasource.username=postgres
+spring.datasource.password=postgres
+spring.datasource.driver-class-name=org.postgresql.Driver
+spring.jpa.hibernate.ddl-auto=update
+spring.jpa.show-sql=true
+spring.jpa.properties.hibernate.dialect=org.hibernate.dialect.PostgreSQLDialect
+jwt.secret=omnicharge-secret-key-2024-lpu-project-very-long-secure
+eureka.client.service-url.defaultZone=http://discovery-server:8761/eureka/
+eureka.instance.prefer-ip-address=true
+management.endpoints.web.exposure.include=*
+spring.cache.type=redis
+spring.data.redis.host=redis
+spring.data.redis.port=6379
+
+jwt.secret=your-super-secret-key-that-is-at-least-32-characters-long
+```
+
+**Make sure this is the EXACT same secret as in `user-service.properties`** \u2014 both services must use the same key to validate the same tokens.
+
+---
+
+## Problem 2 \u2014 Swagger Authorizing Any Token
+
+Swagger's Authorize button just stores whatever you type and sends it as a header \u2014 it does **zero validation itself**. The validation happens on the server. So if Swagger "accepted" a wrong token, it just means the server wasn't checking it properly \u2014 which is exactly what Problem 1 was.
+
+Once you apply the fix above, operator-service will properly read the role from the JWT. An ADMIN token will have `"role": "ROLE_ADMIN"` in it \u2192 `@PreAuthorize("hasRole('ADMIN')")` passes. A USER token has `"role": "ROLE_USER"` \u2192 gets 403.
+
+---
+
+## Problem 3 \u2014 Testing via API Gateway Swagger
+
+After applying all fixes, rebuild with `docker-compose up --build`, then:
+
+**Gateway Swagger URL:** `http://localhost:8080/swagger-ui.html`
+
+Use it exactly like the individual Swagger UIs \u2014 the dropdown top-right lets you switch between services. The JWT you get from registering/logging in works across all services since they all share the same secret.
+
+**Test order through gateway:**
+```
+POST http://localhost:8080/api/auth/register-first-admin  \u2192 get ADMIN token
+POST http://localhost:8080/api/auth/register              \u2192 get USER token
+POST http://localhost:8080/api/operators/add              \u2192 use ADMIN token \u2192 works
+POST http://localhost:8080/api/operators/add              \u2192 use USER token  \u2192 403
